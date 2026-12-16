@@ -101,6 +101,20 @@ Built [dashboard/app.py](dashboard/app.py), [reusable Plotly figures](dashboard/
 - [x] Phase 2 · EDA and hypothesis testing
 - [x] Phase 3 · Forecast comparison and reproducible training
 - [x] Phase 4 · Streamlit dashboard and smoke tests
-- [ ] Final academic report and clean rerun
+- [x] Final academic report and clean rerun
 
 For each phase record changed files, commands, results, unresolved issues and the next handoff here. Acceptance criteria are in PLANS.md.
+
+## Final review · Reproducibility and submission materials
+
+A separate source export of 55f3164 was populated with the updated dependency files and release tests. It started without processed data, charts, report tables or models. A fresh CPython 3.11.18 environment installed 130 packages from the local uv cache. Direct dependencies now include IPython, nbformat and Pillow. No package version changed.
+
+All five numbered notebooks ran in order (32 code cells), with model training between 04 and 05. Every stored output matched the corresponding fresh notebook output. The 41 CSV reports, 14 PNGs, cleaned CSV, both Joblib files and metadata JSON reproduced byte for byte. The original raw digest was unchanged.
+
+The final clean suite passed 25 tests. Four release tests check notebook and figure integrity, numerical summaries, all 41 feature columns, all 123 prediction replays, validation and test metrics, CV ranking and the written model comparison tables. Streamlit returned a healthy response and all six sections rendered in headless Chromium. No project runtime, import or path errors were found during the final run.
+
+- [Academic report](reports/academic_report.pdf) and [editable source](reports/academic_report.md)
+- [40 viva questions](reports/viva_questions.md) and [12-slide outline](reports/presentation_outline.md)
+- [Final verification and executed commands](reports/final_verification.md)
+
+Before submission, supply the institutional details, supervisor, names, roll numbers and actual contributions. The historical data limitations still apply. No remote publication or submission was performed.

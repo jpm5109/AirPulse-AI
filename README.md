@@ -1,55 +1,97 @@
 # AirPulse AI
 
-Historical Indian air quality analysis and next-day AQI forecasting, starting with Kolkata. The project includes structural cleaning, historical comparisons and a seasonal analysis for Kolkata. See [the plan](PLANS.md) and [verification log](PROGRESS.md).
+**Can a model forecast tomorrow’s air quality in Kolkata more accurately than repeating today’s reading?** In a historical replay over 123 days, the model selected by validation reduced mean absolute error from 11.35 to 10.80 AQI points. The gain was 4.81% and varied across periods.
 
-## Reproduce the setup
+[Academic report (PDF)](reports/academic_report.pdf) · [Editable report](reports/academic_report.md) · [Verification](reports/final_verification.md) · [Viva guide](reports/viva_questions.md) · [Presentation outline](reports/presentation_outline.md)
 
-From the repository root with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run these commands in Bash. The Python version comes from .python-version.
+![Observed and predicted daily AQI for Kolkata on the test dates](reports/figures/12_forecast.png)
+
+## Problem and scope
+
+Air quality can change quickly, but consecutive days often resemble one another. A useful next-day forecast needs to improve on that persistence. AirPulse explores pollution patterns in 26 Indian cities and tests an end-of-day forecast for **Kolkata only**. The dashboard replays historical dates. The archive ends on 1 July 2020.
+
+### Data
+
+Rohan Rao, [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india), Kaggle. The tracked [city_day.csv](data/raw/city_day.csv) contains 29,531 city-days from 1 January 2015 to 1 July 2020. AQI is available on 24,850 rows. Monitoring periods vary, so the three-city comparison uses all 365 jointly observed days in 2019.
+
+For recovery, restore a missing file from Git with `git restore --source=HEAD -- data/raw/city_day.csv` only if no local copy needs preserving. Alternatively download the Kaggle ZIP, extract only city_day.csv into data/raw/ and run `python -m pytest -q tests/test_raw_data.py`. Investigate a checksum mismatch before continuing. Keep credentials and local data edits out of version control.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Kaggle city_day.csv"] --> B["01 · Profile and audit"]
+    A --> C["02 · Structural cleaning"]
+    C --> D["Cleaned daily CSV"]
+    D --> E["03–04 · Exploration and inference"]
+    D --> F["Calendar features and next-day pairs"]
+    F --> G["Training CV → validation selection → test scoring"]
+    G --> H["Joblib pipeline and schema"]
+    G --> I["05 · Metrics, residuals and explanations"]
+    D --> J["Streamlit dashboard"]
+    E --> J
+    H --> K["Historical prediction API"]
+    D --> K
+    K --> J
+    I --> J
+```
+
+## Reproduce the project
+
+Use Bash, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run commands from the repository root. The tested environment uses CPython 3.11.18 on Linux x86-64 and the CPU build of XGBoost. The first install may download Python and packages.
 
 ```bash
 uv venv
 source .venv/bin/activate
 uv pip install -r requirements.txt
 uv pip check
-jupyter nbconvert --execute --to notebook --inplace notebooks/01_data_acquisition.ipynb notebooks/02_data_cleaning.ipynb
-jupyter nbconvert --execute --to notebook --inplace notebooks/03_exploratory_analysis.ipynb notebooks/04_statistical_analysis.ipynb
+```
+
+Use the checkout containing the five numbered notebooks. If an environment already exists, activate it directly. For a read-only home directory, set writable cache paths **before** setup, as described in the [verification report](reports/final_verification.md). To adjust dependencies, edit requirements.in and regenerate with `uv pip compile --universal requirements.in -o requirements.txt`.
+
+### Full pipeline
+
+These commands regenerate derived files and update numbered notebooks in place. Preserve any local edits first. Notebook 01 profiles the tracked snapshot offline. The original AirPulse_AI_01_Data_Acquisition.ipynb remains as a legacy example outside the five-notebook workflow.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+jupyter nbconvert --to notebook --execute --inplace notebooks/0[1-4]_*.ipynb
+python -m src.train
+jupyter nbconvert --to notebook --execute --inplace notebooks/05_machine_learning.ipynb
 python -m pytest -q
 ```
 
-The notebook commands refresh the four numbered notebooks in place, regenerate data/processed/cleaned_air_quality.csv and update the reports. See [figures](reports/figures/) and [numerical results](reports/phase2/) for the Phase 2 outputs. The original AirPulse_AI_01_Data_Acquisition.ipynb remains available for the Phase 0 profile. For interactive use run `jupyter notebook` with the environment active. Choose its Python 3 kernel.
+| Stage | Evidence |
+| --- | --- |
+| [01 Acquisition](notebooks/01_data_acquisition.ipynb) | [Dictionary](reports/data_dictionary.csv), date coverage and flagged readings |
+| [02 Cleaning](notebooks/02_data_cleaning.ipynb) | [Quality audit](reports/data_quality_before_after.csv), calendar fields and preserved missing targets |
+| [03 Exploration](notebooks/03_exploratory_analysis.ipynb) | [Matched comparisons](reports/phase2/matched_2019_summary.csv), seasonal distributions and trends |
+| [04 Inference](notebooks/04_statistical_analysis.ipynb) | [Seasonal contrast](reports/phase2/winter_monsoon_test.csv) with autocorrelation-robust uncertainty |
+| [Training](src/train.py) and [05 Evaluation](notebooks/05_machine_learning.ipynb) | [Scores](reports/phase3/comparison.csv), [model schema](models/metadata.json), residuals, permutation importance and SHAP |
 
-Edit direct dependencies in requirements.in. Regenerate pins with `uv pip compile --universal requirements.in -o requirements.txt` and repeat the checks. Pandas 2 preserves the original notebook's object-column summaries. Linux x86-64 uses the CPU build of XGBoost. KaggleHub is optional and only used in a commented download example.
+## Methodology and results
 
-## Source and recovery
+Within each city the feature builder reindexes to calendar days. The 41 inputs use current values, 1/3/7-day lags, trailing 3/7-day means and standard deviations and calendar indicators. Today’s AQI and tomorrow’s observed AQI must both exist. The training pipeline learns predictor medians inside each fold. Neither targets nor missing days are filled with future data.
 
-The tracked file data/raw/city_day.csv comes from Rohan Rao's [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india). No credentials are needed for the checked-in snapshot.
+Four expanding folds of 60 evaluation targets tune each family on 477 training pairs. Validation MAE selects the model across 152 targets. The frozen pipelines score the same 123 test dates. Each new forecast uses readings available through its own origin. See [target windows](reports/kolkata_splits.csv) and [CV results](reports/phase3/cv.csv).
 
-If the file is missing, run `git restore --source=HEAD -- data/raw/city_day.csv` only after confirming there is no local copy to preserve. Alternatively, sign in to Kaggle, open the dataset link, select **Download** and download the dataset ZIP. Extract only city_day.csv into data/raw/ without renaming or re-saving it. Run the tests again. If the checksum differs, investigate the version or line endings before analysis. Keep credentials outside the repository.
+| Model | Validation MAE | Test MAE | Test RMSE | Test R² | Test MAE reduction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Persistence | 35.16 | 11.35 | 16.64 | 0.8116 | 0.00% |
+| **Linear Regression** | **26.86** | 10.80 | 14.41 | 0.8587 | 4.81% |
+| Random Forest | 29.66 | 10.27 | 14.02 | 0.8662 | 9.48% |
+| Gradient Boosting | 27.64 | 10.69 | 14.47 | 0.8575 | 5.82% |
+| XGBoost | 27.97 | 9.71 | 13.37 | 0.8784 | 14.47% |
 
-### Cloud workspaces with a read-only home directory
+MAE and RMSE are in AQI points. Reductions use unrounded MAE relative to persistence. **Linear Regression** won validation. XGBoost had the lowest test error. Switching models on that basis would turn the test period into a second selection set.
 
-In this checkout, set writable cache paths before the setup commands. If .venv already exists, skip `uv venv` and activate it directly.
+## Dashboard and prediction API
 
 ```bash
-export UV_CACHE_DIR=/workspace/work/cache UV_PYTHON_INSTALL_DIR=/workspace/work/python
-export XDG_CACHE_HOME=/workspace/work/cache MPLCONFIGDIR=/workspace/work/mpl
-export JUPYTER_CONFIG_DIR=/workspace/work/jupyter JUPYTER_DATA_DIR=/workspace/work/jupyter-data
-export IPYTHONDIR=/workspace/work/ipython JUPYTER_RUNTIME_DIR=/workspace/work/runtime
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-## Next-day AQI for Kolkata
-
-From the repository root with the environment active, regenerate the training artifacts and refresh the [forecast notebook](notebooks/05_machine_learning.ipynb).
-
-```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m src.train
-jupyter nbconvert --execute --to notebook --inplace notebooks/05_machine_learning.ipynb
-python -m pytest -q
-```
-
-The notebook reads the frozen run by default and exports the linear SHAP decomposition. See [model metadata](models/metadata.json) for the ordered 41 features, versions, horizon, supported city, split dates and scores. [Phase 3 reports](reports/phase3/) include CV results, predictions indexed by target date, residuals and validation explanations. The selected pipeline is bundled in models/kolkata.joblib. Load only trusted Joblib files.
-
-### Dashboard replay
+Open [localhost:8501](http://127.0.0.1:8501) on the host. Start with **Overview**, choose a pollutant in **Air Quality Analytics**, then export matched dates in **City Comparison**. Explore seasonal uncertainty in **Statistical Insights**. **AQI Forecast** replays origins from 29 February through 30 June 2020 and requires eight consecutive AQI observations. **Model Performance** switches between validation and test results. No paid service or API key is needed.
 
 ```python
 import pandas as pd
@@ -57,26 +99,33 @@ from src.feature_engineering import DATA
 from src.predict import predict_next_day
 
 history = pd.read_csv(DATA, parse_dates=["Date"])
-forecast = predict_next_day(history, city="Kolkata", as_of="2020-02-29")
-print(forecast)
+print(predict_next_day(history, city="Kolkata", as_of="2020-02-29"))
 ```
 
-Provide cleaned daily City, Date, AQI, PM2.5, PM10, NO2, O3 and CO columns. Include the preceding seven calendar days for complete lag history. The function ignores later observations, requires current AQI, and uses training medians for unavailable predictors. Origins before the end of validation are rejected. For historical evaluation, use origins from 29 February through 30 June 2020. Omitting as_of uses the latest city reading. No observed next-day target is available after 1 July 2020. Clearly label predictions and observations separately.
+The example forecasts 174.31 points for 1 March. The recorded AQI was 196. The function discards later records. Use trusted Joblib files only. The dashboard caches data and the model by file modification time.
 
-## Streamlit dashboard
+## Repository structure
 
-With the project environment active, run the following from the repository root.
+| Path | Contents |
+| --- | --- |
+| data/raw, data/processed | Original CSV and cleaned daily table |
+| notebooks | Five executed notebooks and the original inspection example |
+| src | Preprocessing, feature construction, training, evaluation and prediction |
+| models | Selected bundle, learned pipeline and metadata |
+| dashboard, .streamlit | Application, Plotly charts and theme |
+| reports | Academic materials, quality tables, figures, phase2 and phase3 results |
+| tests | Data integrity, statistics, time alignment, forecasts, application and release checks |
+| [PLANS.md](PLANS.md), [PROGRESS.md](PROGRESS.md) | Acceptance criteria and execution record |
 
-```bash
-python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
-```
+## Limitations and future improvements
 
-Open http://127.0.0.1:8501 on the machine running Streamlit. The app uses the local cleaned snapshot, Phase 2 and 3 reports and trusted Kolkata model. No API keys or external data service are required. Source files are cached by modification time.
+The dataset lacks publication timestamps and explicit concentration units. Extreme readings remain flagged. One seasonal cycle limits inference, and the short test period cannot show year-round reliability. Same-day associations cannot establish causation. A future study should verify source units and timestamps, add weather forecasts issued by the origin, test multiple years using rolling origins, calibrate prediction intervals and evaluate other cities separately.
 
-- **Overview** shows recorded city-days and monthly means. **Air Quality Analytics** filters by city, dates and measurement.
-- **City Comparison** intersects observed dates before aggregating. Export the matched daily CSV to reproduce the comparison.
-- **Statistical Insights** shows the seasonal test and correlation matrices with pair counts.
-- **AQI Forecast** replays the held-out period. Select an end-of-day origin between 29 February and 30 June 2020. The dashboard requires eight consecutive AQI readings to display the full lag history. The gold diamond is the following day's estimate.
-- **Model Performance** switches between validation and test scores and lets you inspect each model's residuals. The importance plot refers to the validation-selected learned model.
+## Team contributions
 
-Run `python -m pytest -q tests/test_dashboard.py` for the Streamlit smoke tests.
+Complete these entries before submission. Record actual work and review responsibilities.
+
+| Student | Roll number | Implementation and analysis | Review and presentation |
+| --- | --- | --- | --- |
+| [Student 1 name] | [Roll number 1] | [Contribution] | [Contribution] |
+| [Student 2 name] | [Roll number 2] | [Contribution] | [Contribution] |
