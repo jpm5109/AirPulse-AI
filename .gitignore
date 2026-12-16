@@ -12,7 +12,8 @@ htmlcov/
 .kaggle/
 kaggle.json
 data/raw/*.zip
-data/processed/
+data/processed/*
+!data/processed/cleaned_air_quality.csv
 reports/initial_data_profile.json
 *.executed.ipynb
 .DS_Store

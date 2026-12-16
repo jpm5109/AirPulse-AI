@@ -1,6 +1,6 @@
 # AirPulse AI
 
-Historical Indian air quality analysis and next-day AQI forecasting, starting with Kolkata. Phase 0 provides a runnable inspection notebook and raw data checks. See [the plan](PLANS.md) and [verification log](PROGRESS.md).
+Historical Indian air quality analysis and next-day AQI forecasting, starting with Kolkata. Phase 1 provides a structurally cleaned dataset and data quality reports. See [the plan](PLANS.md) and [verification log](PROGRESS.md).
 
 ## Reproduce the setup
 
@@ -12,12 +12,12 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 uv pip check
 python -m pytest -q
-jupyter nbconvert --execute --to notebook notebooks/AirPulse_AI_01_Data_Acquisition.ipynb --output=inspection.executed.ipynb
+jupyter nbconvert --execute --to notebook --inplace notebooks/01_data_acquisition.ipynb notebooks/02_data_cleaning.ipynb
 ```
 
-The last command writes a separate executed notebook under notebooks/ and regenerates reports/initial_data_profile.json. For interactive use run `jupyter notebook` with the environment active. Choose its Python 3 kernel.
+The last command refreshes both notebooks in place and regenerates the CSV reports under reports/ and data/processed/cleaned_air_quality.csv. The original AirPulse_AI_01_Data_Acquisition.ipynb remains available for the Phase 0 profile. For interactive use run `jupyter notebook` with the environment active. Choose its Python 3 kernel.
 
-Edit direct dependencies in requirements.in. Regenerate pins with `uv pip compile --universal requirements.in -o requirements.txt` and repeat the checks. Pandas 2 preserves the notebook's object-column summaries. Linux x86-64 uses the CPU build of XGBoost. KaggleHub is optional and only used in a commented download example.
+Edit direct dependencies in requirements.in. Regenerate pins with `uv pip compile --universal requirements.in -o requirements.txt` and repeat the checks. Pandas 2 preserves the original notebook's object-column summaries. Linux x86-64 uses the CPU build of XGBoost. KaggleHub is optional and only used in a commented download example.
 
 ## Source and recovery
 
@@ -32,5 +32,6 @@ In this checkout, set writable cache paths before the setup commands. If .venv a
 ```bash
 export UV_CACHE_DIR=/workspace/work/cache UV_PYTHON_INSTALL_DIR=/workspace/work/python
 export XDG_CACHE_HOME=/workspace/work/cache MPLCONFIGDIR=/workspace/work/mpl
+export JUPYTER_CONFIG_DIR=/workspace/work/jupyter JUPYTER_DATA_DIR=/workspace/work/jupyter-data
 export IPYTHONDIR=/workspace/work/ipython JUPYTER_RUNTIME_DIR=/workspace/work/runtime
 ```

@@ -1,0 +1,17 @@
+field,meaning,source_dtype,unit_or_format,missing,missing_pct
+City,Reporting city,object,name,0,0.0
+Date,Observation date,object,YYYY-MM-DD,0,0.0
+PM2.5,Particles up to 2.5 µm in diameter,float64,unverified,4598,15.57
+PM10,Particles up to 10 µm in diameter,float64,unverified,11140,37.72
+NO,Nitric oxide,float64,unverified,3582,12.13
+NO2,Nitrogen dioxide,float64,unverified,3585,12.14
+NOx,Nitrogen oxides,float64,unverified,4185,14.17
+NH3,Ammonia,float64,unverified,10328,34.97
+CO,Carbon monoxide,float64,unverified,2059,6.97
+SO2,Sulfur dioxide,float64,unverified,3854,13.05
+O3,Ozone,float64,unverified,4022,13.62
+Benzene,Benzene concentration,float64,unverified,5623,19.04
+Toluene,Toluene concentration,float64,unverified,8041,27.23
+Xylene,Xylene concentration,float64,unverified,18109,61.32
+AQI,Daily air quality index,float64,index points,4681,15.85
+AQI_Bucket,Reported AQI category,object,category,4681,15.85

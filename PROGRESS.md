@@ -30,9 +30,35 @@ Kolkata spans 2018-04-10 through 2020-07-01 with 814 rows and 60 missing AQI val
 
 No Phase 0 blocker remains. Phase 1 must finish the notebook findings, investigate missingness and unusual values, test cleaning and define target-date splits. Leave missing evaluation targets unfilled.
 
+## Phase 1 · Acquisition and cleaning complete
+
+The executed notebooks/01_data_acquisition.ipynb and notebooks/02_data_cleaning.ipynb use the tracked Kaggle file. The Phase 0 notebook remains intact. Reusable logic lives in src/preprocessing.py with regression checks in tests/test_preprocessing.py. README.md documents execution and .gitignore allows the requested cleaned snapshot.
+
+### Reconciliation
+
+| Measure | Raw | Cleaned |
+| --- | ---: | ---: |
+| Records | 29,531 | 29,531 |
+| Fields | 16 | 20 |
+| Cities | 26 | 26 |
+| Invalid dates / invalid numeric cells | 0 / 0 | 0 / 0 |
+| Exact repeats / duplicate city-days | 0 / 0 | 0 / 0 |
+| Missing dates within city spans | 0 | 0 |
+| Missing AQI | 4,681 | 4,681 |
+
+The export data/processed/cleaned_air_quality.csv retains every original reading and adds year, month, weekday and season. No imputation or filtering was applied. The 60 absent Kolkata AQI readings are confined to 2018. See [before and after](reports/data_quality_before_after.csv), [dictionary](reports/data_dictionary.csv), [coverage](reports/city_coverage.csv), [ranges](reports/numeric_ranges.csv), [flags](reports/readings_for_review.csv) and missingness by [city](reports/missing_by_city.csv), [year](reports/missing_by_year.csv) and [city-year](reports/missing_by_city_year.csv).
+
+### Verification and handoff
+
+- Both notebooks passed fresh-kernel execution with jupyter nbconvert after redirecting Jupyter config to writable storage and aligning nullable text dtypes during the equality check. Exact read-back comparisons passed. Raw SHA-256 matches Phase 0. Both notebooks passed nbformat validation. A second execution reproduced the cleaned CSV and all nine report CSVs byte for byte.
+- python -m pytest -q passed all 10 tests, including eight Phase 1 cases covering malformed readings, duplicates, key validation, ordering, calendar construction, future independence, gaps, city isolation and split accounting.
+- [Kolkata target dates](reports/kolkata_splits.csv) give 477 train pairs (2018-04-12 through 2019-09-30), 152 validation pairs (2019-10-01 through 2020-02-29) and 123 test pairs (2020-03-01 through 2020-07-01). These counts require observed adjacent AQI only. Longer lags may reduce eligibility.
+- Open issues include unverified concentration units, 543 AQI readings above 500, 256 PM2.5 values above PM10, and identical NO and CO in 1,317 of 1,400 jointly observed Ahmedabad records. Verify provenance before interpreting these patterns. No source corrections were assumed.
+- Phase 2 should compare overlapping observation periods and assess seasonal effects with serial dependence in mind. Use training dates for model decisions. Validation and test cover different seasons, and 2020 is partial.
+
 ## Remaining milestones
 
-- [ ] Phase 1 · Cleaning and chronological boundaries
+- [x] Phase 1 · Cleaning and chronological boundaries
 - [ ] Phase 2 · EDA and hypothesis testing
 - [ ] Phase 3 · Forecast comparison and reproducible training
 - [ ] Phase 4 · Dashboard, report and clean rerun
