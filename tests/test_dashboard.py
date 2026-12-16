@@ -75,3 +75,37 @@ def test_indian_aqi_boundaries():
     assert [category(x)[0] for x in (50, 51, 100, 101, 200, 201, 300, 301, 400, 401)] == [
         "Good", "Satisfactory", "Satisfactory", "Moderate", "Moderate",
         "Poor", "Poor", "Very Poor", "Very Poor", "Severe"]
+
+
+def test_swapped_evaluation_period_is_blocked(app, monkeypatch, tmp_path):
+    for name in ("comparison.csv", "importance.csv"):
+        (tmp_path / name).write_bytes((fe.REPORTS / name).read_bytes())
+    (tmp_path / "test_predictions.csv").write_bytes((fe.REPORTS / "validation_predictions.csv").read_bytes())
+    monkeypatch.setattr(fe, "REPORTS", tmp_path)
+    navigate(app, "Model Performance")
+    assert "test_predictions.csv differs" in app.error[0].value
+    assert not app.metric and not app.get("plotly_chart")
+
+
+def test_replay_rejects_stale_snapshot(app, monkeypatch, tmp_path):
+    rows = pd.read_csv(fe.DATA)
+    rows.loc[rows.City.eq("Kolkata") & rows.Date.eq("2020-02-29"), "PM10"] = float("nan")
+    altered = tmp_path / "alternate.csv"
+    rows.to_csv(altered, index=False)
+    monkeypatch.setattr(fe, "DATA", altered)
+    navigate(app, "AQI Forecast")
+    assert "Cleaned data differs" in app.error[0].value
+    assert not app.get("plotly_chart")
+
+
+def test_wrong_bundle_is_rejected_before_loading(app, monkeypatch, tmp_path):
+    import joblib
+
+    (tmp_path / "metadata.json").write_bytes((fe.MODEL.parent / "metadata.json").read_bytes())
+    alternate = tmp_path / fe.MODEL.name
+    alternate.write_bytes((fe.MODEL.parent / "best_learned.joblib").read_bytes())
+    monkeypatch.setattr(fe, "MODEL", alternate)
+    monkeypatch.setattr(joblib, "load", lambda *args: pytest.fail("Unverified bundle loaded"))
+    navigate(app, "AQI Forecast")
+    assert "Model differs" in app.error[0].value
+    assert not app.get("plotly_chart")

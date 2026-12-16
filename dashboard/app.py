@@ -1,5 +1,8 @@
 """Run from the project root with streamlit run dashboard/app.py."""
 
+from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 import sys
 from contextlib import contextmanager
@@ -55,18 +58,32 @@ h3{font-size:1.12rem!important;letter-spacing:-.01em;padding:0!important}
 
 
 @st.cache_data(show_spinner=False)
-def read_table(path, version, dates, index):
-    return pd.read_csv(path, parse_dates=list(dates), index_col=index)
+def read_table(path, version, dates, index, expected):
+    payload = path.read_bytes()
+    digest = sha256(payload).hexdigest()
+    if expected is not None and digest != expected:
+        raise ValueError(f"{path.name} differs from the trained run. Regenerate with python -m src.train.")
+    frame = pd.read_csv(BytesIO(payload), parse_dates=list(dates), index_col=index)
+    frame.attrs["sha256"] = digest
+    return frame
 
 
-def table(path, dates=(), index=None):
-    return read_table(path, path.stat().st_mtime_ns, dates, index)
+def table(path, dates=(), index=None, *, hashes=None):
+    expected = hashes[path.name] if hashes is not None else None
+    return read_table(path, path.stat().st_mtime_ns, dates, index, expected)
+
+
+def training_record():
+    return json.loads((MODEL.parent / "metadata.json").read_text())
 
 
 @st.cache_resource(show_spinner=False)
-def load_bundle(path, version):
+def load_bundle(path, version, expected):
+    payload = path.read_bytes()
+    if sha256(payload).hexdigest() != expected:
+        raise ValueError("Model differs from the trained run. Rebuild with python -m src.train.")
     try:
-        bundle = joblib.load(path)
+        bundle = joblib.load(BytesIO(payload))
         meta = bundle["metadata"]
         if meta["horizon_days"] != 1 or list(bundle["pipeline"].feature_names_in_) != meta["features"]:
             raise ValueError("The saved model and its schema disagree.")
@@ -76,7 +93,12 @@ def load_bundle(path, version):
 
 
 def bundle():
-    return load_bundle(MODEL, MODEL.stat().st_mtime_ns)
+    version = MODEL.stat().st_mtime_ns
+    record = training_record()
+    model = load_bundle(MODEL, version, record["artifact_sha256"][MODEL.name])
+    if model["metadata"]["data_sha256"] != record["data_sha256"]:
+        raise ValueError("Model and training record refer to different data.")
+    return model
 
 
 def heading(title, description):
@@ -251,6 +273,8 @@ def forecast(data):
     if recent.isna().any():
         st.warning("This replay needs measured AQI on the origin and seven preceding days. Choose another date.")
         return
+    if data.attrs["sha256"] != meta["data_sha256"]:
+        raise ValueError("Cleaned data differs from the trained snapshot. Restore the matching data or retrain.")
     result = predict_from_bundle(history, model, city, origin)
     value = result["predicted_aqi"]
     if not np.isfinite(value) or value < 0:
@@ -272,10 +296,16 @@ def forecast(data):
 
 def performance():
     heading("Model Performance", "Kolkata · One-day forecasts evaluated on identical target dates")
-    results = table(REPORTS / "comparison.csv")
+    record = training_record()
+    hashes = record["artifact_sha256"]
+    results = table(REPORTS / "comparison.csv", hashes=hashes)
     validation = results.loc[results.period.eq("validation")].set_index("model")
     selected = validation.MAE.idxmin()
     split = st.radio("Evaluation period", ["Test", "Validation"], horizontal=True).lower()
+    if selected != record["selected"]:
+        raise ValueError("The validation winner differs from model metadata.")
+    pred = table(REPORTS / f"{split}_predictions.csv", ("target_date",), "target_date", hashes=hashes)
+    imp = table(REPORTS / "importance.csv", index="feature", hashes=hashes).head(8).iloc[::-1]
     scores = results.loc[results.period.eq(split)].set_index("model")
     key = scores.loc[selected]
     metrics(("MAE", f"{key.MAE:.2f}"), ("RMSE", f"{key.RMSE:.2f}"),
@@ -284,7 +314,6 @@ def performance():
         st.dataframe(scores[["MAE","RMSE","R2","improvement_pct"]].rename(
             columns={"R2":"R²","improvement_pct":"MAE reduction (%)"}).round(4))
         st.caption("Lower MAE and RMSE are better. Persistence repeats today’s AQI. The test results do not change the validation selection.")
-    pred = table(REPORTS / f"{split}_predictions.csv", ("target_date",), "target_date")
     with panel("Actual versus predicted AQI"):
         name = st.selectbox("Inspect model", list(scores.index), index=list(scores.index).index(selected))
         plot(viz.trends(pred[["actual", name]].rename(columns={"actual":"Observed", name:"Predicted"})))
@@ -295,7 +324,6 @@ def performance():
         st.caption(f"Mean residual {error.mean():+.2f} points · Lag-one correlation {error.autocorr():.3f}")
     learned = validation.drop("Persistence").MAE.idxmin()
     with right, panel("Feature importance", f"{learned} · Increase in validation MAE after shuffling"):
-        imp = table(REPORTS / "importance.csv", index="feature").head(8).iloc[::-1]
         plot(viz.bars(imp.increase_MAE, horizontal=True, errors=imp.sd))
         st.caption("Error bars show one standard deviation across ten shuffles. Related features can share information.")
 

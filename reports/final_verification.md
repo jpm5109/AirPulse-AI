@@ -1,5 +1,7 @@
 # AirPulse AI · Final verification
 
+See the [subsequent examiner review](examiner_review.md) for the integrity fixes, standalone pytest configuration and 28-test rerun.
+
 **Outcome.** All five numbered notebooks ran in sequence, all five forecasting approaches were scored and all six dashboard views rendered. The final suite passed 25 tests. No reproducibility blocker was found for the tested Linux environment.
 
 ## Scope and evidence

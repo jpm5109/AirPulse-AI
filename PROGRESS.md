@@ -118,3 +118,7 @@ The final clean suite passed 25 tests. Four release tests check notebook and fig
 - [Final verification and executed commands](reports/final_verification.md)
 
 Before submission, supply the institutional details, supervisor, names, roll numbers and actual contributions. The historical data limitations still apply. No remote publication or submission was performed.
+
+## Independent review after 7664cef
+
+[Examiner review](reports/examiner_review.md) records the failure reproductions and statistical sensitivity check. Training now fingerprints the dashboard artifacts. Forecast replay checks the historical snapshot and performance tables are checked before rendering. A root pytest configuration fixes standalone test discovery. The five-notebook clean rebuild matched the submitted evidence before these changes. Retraining and rerunning Notebook 05 preserved all scores. Both test entry points passed 28 tests and Chromium rendered six pages. The original 25-test verification describes the prior revision. Academic identifiers and actual team contributions still need completion.

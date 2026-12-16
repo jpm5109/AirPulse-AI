@@ -2,7 +2,7 @@
 
 **Can a model forecast tomorrow’s air quality in Kolkata more accurately than repeating today’s reading?** In a historical replay over 123 days, the model selected by validation reduced mean absolute error from 11.35 to 10.80 AQI points. The gain was 4.81% and varied across periods.
 
-[Academic report (PDF)](reports/academic_report.pdf) · [Editable report](reports/academic_report.md) · [Verification](reports/final_verification.md) · [Viva guide](reports/viva_questions.md) · [Presentation outline](reports/presentation_outline.md)
+[Academic report (PDF)](reports/academic_report.pdf) · [Editable report](reports/academic_report.md) · [Examiner review](reports/examiner_review.md) · [Initial verification](reports/final_verification.md) · [Viva guide](reports/viva_questions.md) · [Presentation outline](reports/presentation_outline.md)
 
 ![Observed and predicted daily AQI for Kolkata on the test dates](reports/figures/12_forecast.png)
 
@@ -102,7 +102,7 @@ history = pd.read_csv(DATA, parse_dates=["Date"])
 print(predict_next_day(history, city="Kolkata", as_of="2020-02-29"))
 ```
 
-The example forecasts 174.31 points for 1 March. The recorded AQI was 196. The function discards later records. Use trusted Joblib files only. The dashboard caches data and the model by file modification time.
+The example forecasts 174.31 points for 1 March. The recorded AQI was 196. The function discards later records. Use trusted Joblib files only. The dashboard checks the historical snapshot, saved model and displayed forecast reports against the training record. Rebuild them together after a change. These checks detect file mismatches and assume a trusted source.
 
 ## Repository structure
 

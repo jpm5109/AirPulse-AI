@@ -77,7 +77,7 @@ def test_all_offsets_and_saved_forecasts():
     meta = json.loads((MODEL.parent / "metadata.json").read_text())
     assert meta["data_sha256"] == sha256(DATA.read_bytes()).hexdigest()
     bundle = joblib.load(MODEL)
-    assert bundle["metadata"] == {k: v for k, v in meta.items() if k != "metrics"}
+    assert bundle["metadata"] == {k: v for k, v in meta.items() if k not in {"metrics", "artifact_sha256"}}
     assert x.columns.tolist() == meta["features"]
     assert x.dtypes.astype(str).to_dict() == meta["dtypes"]
     metrics = pd.read_csv(REPORTS / "comparison.csv")

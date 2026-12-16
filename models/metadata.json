@@ -267,5 +267,12 @@
       "MAE_saved": 1.6419097466197439,
       "improvement_pct": 14.466683297580838
     }
-  ]
+  ],
+  "artifact_sha256": {
+    "kolkata.joblib": "caee8720dae2d4e3fc5c0e8ef3bda0f286383f6ca67fb36a0bc01a161846bd7d",
+    "comparison.csv": "673ff862d9ea114fc992c74d6be9f8fec6895c893efc646781afb8e1352bf673",
+    "validation_predictions.csv": "57ca1a210c11a2ff6092c7bcb701e89c797db92c651b1365f9f7c0ab16408fd7",
+    "test_predictions.csv": "5186deadc6396649a7097fe68196e8f36e440370f7b93d51a0a1cff010424c41",
+    "importance.csv": "038f27851f67567e7ed274e04ca0476762019c8ffd7a6957e2bfa5ab9d2288a4"
+  }
 }

@@ -107,7 +107,15 @@ def main():
         frame.drop(columns="actual").rsub(frame.actual, axis=0).to_csv(REPORTS / f"{name}_residuals.csv")
     comparison.to_csv(REPORTS / "comparison.csv")
     meta["metrics"] = comparison.reset_index().to_dict("records")
-    (MODEL.parent / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
+    # Publish the integrity record last. A partial rerun must not mix old charts
+    # and new scores in the historical dashboard.
+    artifacts = [MODEL, *(REPORTS / name for name in (
+        "comparison.csv", "validation_predictions.csv", "test_predictions.csv", "importance.csv"
+    ))]
+    meta["artifact_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts}
+    temporary = MODEL.parent / "metadata.json.tmp"
+    temporary.write_text(json.dumps(meta, indent=2) + "\n")
+    temporary.replace(MODEL.parent / "metadata.json")
     charts(held_out, selected, importance, learned)
     print("Selected:", selected)
     print(comparison.round(4).to_string())
