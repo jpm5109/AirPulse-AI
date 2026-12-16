@@ -1,6 +1,4 @@
 data/raw/city_day.csv -text
-*.pdf binary
 data/processed/*.csv text eol=lf
 reports/phase3/*.csv text eol=lf
 *.joblib binary
-*.pptx binary

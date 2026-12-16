@@ -342,6 +342,7 @@ def main():
         st.markdown("**India · 2015 – July 2020**")
         st.caption("Coverage varies by city. The archive includes missing readings and extreme values. No live monitoring.")
         st.markdown(f"[Rohan Rao · Kaggle ↗]({SOURCE})")
+        st.caption("Built by Jeet Prosad Mandal and Ashif Anowar")
     try:
         if page == "Statistical Insights":
             statistics()

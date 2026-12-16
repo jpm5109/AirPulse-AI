@@ -119,9 +119,9 @@ def test_reported_scores_and_fold_selection():
     scores = pd.read_csv(REPORTS / "comparison.csv")
     validation = scores[scores.period == "validation"].set_index("model")
     test = scores[scores.period == "test"].set_index("model")
-    for path in [ROOT / "README.md", REPORT / "academic_report.md", ROOT / "PROGRESS.md"]:
-        text = path.read_text().replace("**", "")
-        for model, row in test.iterrows():
-            expected = (f"| {model} | {validation.loc[model, 'MAE']:.2f} | {row.MAE:.2f} | "
-                        f"{row.RMSE:.2f} | {row.R2:.4f} | {row.improvement_pct:.2f}% |")
-            assert expected in text, (path, expected)
+    path = ROOT / "README.md"
+    text = path.read_text().replace("**", "")
+    for model, row in test.iterrows():
+        expected = (f"| {model} | {validation.loc[model, 'MAE']:.2f} | {row.MAE:.2f} | "
+                    f"{row.RMSE:.2f} | {row.R2:.4f} | {row.improvement_pct:.2f}% |")
+        assert expected in text, (path, expected)

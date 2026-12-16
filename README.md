@@ -1,22 +1,35 @@
 # AirPulse AI
 
-**Techno India University** · Advanced Data Science Lab
+Explore historical air quality across 26 Indian cities and replay next-day AQI forecasts for Kolkata. AirPulse AI combines an interactive Streamlit dashboard with a reproducible Python pipeline for data quality checks, statistical analysis and model evaluation.
 
-**Jeet Prosad Mandal** (241013007113) and **Ashif Anowar** (241013007124)
+Built by **Jeet Prosad Mandal** and **Ashif Anowar**.
 
-[Download the PowerPoint presentation](https://github.com/jpm5109/AirPulse-AI/raw/refs/heads/main/reports/AirPulse_AI.pptx)
+[Quick start](#quick-start) · [Forecast results](#methodology-and-results) · [Dashboard and API](#dashboard-and-prediction-api) · [Notebooks](notebooks)
 
-**Can a model forecast tomorrow’s air quality in Kolkata more accurately than repeating today’s reading?** In a historical replay over 123 days, the model selected by validation reduced mean absolute error from 11.35 to 10.80 AQI points. The gain was 4.81% and varied across periods.
+![AirPulse AI dashboard showing historical AQI, category distribution and monitoring coverage across India](docs/dashboard.png)
 
-[Academic report (PDF)](reports/academic_report.pdf) · [Editable report](reports/academic_report.md) · [Examiner review](reports/examiner_review.md) · [Initial verification](reports/final_verification.md) · [Viva guide](reports/viva_questions.md) · [Presentation outline](reports/presentation_outline.md)
+## Quick start
+
+The repository includes the cleaned dataset, trained model and evaluation results. To run the dashboard locally on Linux with [uv](https://docs.astral.sh/uv/getting-started/installation/), use the following commands.
+
+```bash
+git clone https://github.com/jpm5109/AirPulse-AI.git
+cd AirPulse-AI
+uv venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+Open [localhost:8501](http://localhost:8501). In **AQI Forecast**, choose Kolkata and 29 February 2020 to replay the next day’s forecast. The archive ends on 1 July 2020.
+
+## Forecasting question
+
+Can a model improve on repeating today’s AQI tomorrow? Across 123 held-out dates, the validation-selected linear regression reduced mean absolute error from **11.35 to 10.80 AQI points**. The model beat persistence on 60 days. Larger gains on some days lowered the overall average.
 
 ![Observed and predicted daily AQI for Kolkata on the test dates](reports/figures/12_forecast.png)
 
-## Problem and scope
-
-Air quality can change quickly, but consecutive days often resemble one another. A useful next-day forecast needs to improve on that persistence. AirPulse explores pollution patterns in 26 Indian cities and tests an end-of-day forecast for **Kolkata only**. The dashboard replays historical dates. The archive ends on 1 July 2020.
-
-### Data
+## Data
 
 Rohan Rao, [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india), Kaggle. The tracked [city_day.csv](data/raw/city_day.csv) contains 29,531 city-days from 1 January 2015 to 1 July 2020. AQI is available on 24,850 rows. Monitoring periods vary, so the three-city comparison uses all 365 jointly observed days in 2019.
 
@@ -44,16 +57,7 @@ flowchart TD
 
 ## Reproduce the project
 
-Use Bash, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run commands from the repository root. The tested environment uses CPython 3.11.18 on Linux x86-64 and the CPU build of XGBoost. The first install may download Python and packages.
-
-```bash
-uv venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-uv pip check
-```
-
-Use the checkout containing the five numbered notebooks. If an environment already exists, activate it directly. For a read-only home directory, set writable cache paths **before** setup, as described in the [verification report](reports/final_verification.md). To adjust dependencies, edit requirements.in and regenerate with `uv pip compile --universal requirements.in -o requirements.txt`.
+Start with the environment from [Quick start](#quick-start) and run `uv pip check`. The tested configuration uses CPython 3.11.18 on Linux x86-64 with CPU XGBoost. To adjust dependencies, edit `requirements.in` and regenerate the lock file with `uv pip compile --universal requirements.in -o requirements.txt`.
 
 ### Full pipeline
 
@@ -119,19 +123,9 @@ The example forecasts 174.31 points for 1 March. The recorded AQI was 196. The f
 | src | Preprocessing, feature construction, training, evaluation and prediction |
 | models | Selected bundle, learned pipeline and metadata |
 | dashboard, .streamlit | Application, Plotly charts and theme |
-| reports | Academic materials, quality tables, figures, phase2 and phase3 results |
+| reports | Data quality tables, figures, statistical summaries and model evaluations |
 | tests | Data integrity, statistics, time alignment, forecasts, application and release checks |
-| [PLANS.md](PLANS.md), [PROGRESS.md](PROGRESS.md) | Acceptance criteria and execution record |
 
 ## Limitations and future improvements
 
 The dataset lacks publication timestamps and explicit concentration units. Extreme readings remain flagged. One seasonal cycle limits inference, and the short test period cannot show year-round reliability. Same-day associations cannot establish causation. A future study should verify source units and timestamps, add weather forecasts issued by the origin, test multiple years using rolling origins, calibrate prediction intervals and evaluate other cities separately.
-
-## Presentation roles
-
-The [12-slide PowerPoint](reports/AirPulse_AI.pptx) includes speaker notes and a handoff after slide 6.
-
-| Presenter | Student ID | Suggested speaking assignment |
-| --- | --- | --- |
-| Jeet Prosad Mandal | 241013007113 | Slides 1–6, research question, data quality, city comparisons and seasonal analysis |
-| Ashif Anowar | 241013007124 | Slides 7–12, forecasting, model evaluation, dashboard demonstration and conclusions |
