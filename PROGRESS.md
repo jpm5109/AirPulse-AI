@@ -86,11 +86,21 @@ Four [expanding folds](reports/phase3/folds.csv) checked 60 later targets each i
 - Ran python -m src.train, executed all seven Notebook 05 code cells through nbconvert and validated the notebook. Reloaded models matched held-out predictions. python -m pytest -q passed 17 tests including four forecasting tests covering future mutation, city isolation, missing days, lags, labels, training medians, chronological boundaries, scores and dashboard replay. Raw and cleaned data hashes remain unchanged.
 - Limitations include short seasonal windows, dependent errors, unverified end-of-day reporting times and a single supported city. Separate validation is needed before expansion. No live data or guaranteed future improvement. Next, connect src.predict.predict_next_day to a historical Streamlit demo, prepare the report and rehearse the clean rerun.
 
+## Phase 4 · Streamlit dashboard complete
+
+Built [dashboard/app.py](dashboard/app.py), [reusable Plotly figures](dashboard/visualizations.py) and the Streamlit theme in .streamlit/config.toml. Updated src/predict.py to support a cached model bundle through the existing schema and cutoff checks. README.md covers startup and controls.
+
+- Started Streamlit on 127.0.0.1 port 8501. The /_stcore/health endpoint returned ok. Headless Chromium rendered all six sections with 2, 4, 1, 1, 1 and 3 Plotly charts respectively. Inspected desktop screenshots and corrected the sidebar logo and navigation styling.
+- Verified the Kolkata replay for 29 February 2020. The saved Linear Regression pipeline forecast 174.31 AQI (Moderate) for 1 March from observations through the origin only. The chart separates recent measurements from the forecast. The dashboard requires measured AQI on the origin and previous seven days.
+- python -m pytest -q passed all 21 tests. Four new dashboard tests in tests/test_dashboard.py exercise navigation, pollutant and city changes, matched dates, empty overlap, model inspection, final-date replay, AQI thresholds, missing data/model files and insufficient history. Raw and cleaned checksums are unchanged.
+- The archive ends 1 July 2020. Forecast support is limited to historical Kolkata. No additional city models or live readings are available. The academic report and final clean-install rehearsal remain separate delivery tasks.
+
 ## Remaining milestones
 
 - [x] Phase 1 · Cleaning and chronological boundaries
 - [x] Phase 2 · EDA and hypothesis testing
 - [x] Phase 3 · Forecast comparison and reproducible training
-- [ ] Phase 4 · Dashboard, report and clean rerun
+- [x] Phase 4 · Streamlit dashboard and smoke tests
+- [ ] Final academic report and clean rerun
 
 For each phase record changed files, commands, results, unresolved issues and the next handoff here. Acceptance criteria are in PLANS.md.

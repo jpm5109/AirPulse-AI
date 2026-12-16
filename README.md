@@ -62,3 +62,21 @@ print(forecast)
 ```
 
 Provide cleaned daily City, Date, AQI, PM2.5, PM10, NO2, O3 and CO columns. Include the preceding seven calendar days for complete lag history. The function ignores later observations, requires current AQI, and uses training medians for unavailable predictors. Origins before the end of validation are rejected. For historical evaluation, use origins from 29 February through 30 June 2020. Omitting as_of uses the latest city reading. No observed next-day target is available after 1 July 2020. Clearly label predictions and observations separately.
+
+## Streamlit dashboard
+
+With the project environment active, run the following from the repository root.
+
+```bash
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open http://127.0.0.1:8501 on the machine running Streamlit. The app uses the local cleaned snapshot, Phase 2 and 3 reports and trusted Kolkata model. No API keys or external data service are required. Source files are cached by modification time.
+
+- **Overview** shows recorded city-days and monthly means. **Air Quality Analytics** filters by city, dates and measurement.
+- **City Comparison** intersects observed dates before aggregating. Export the matched daily CSV to reproduce the comparison.
+- **Statistical Insights** shows the seasonal test and correlation matrices with pair counts.
+- **AQI Forecast** replays the held-out period. Select an end-of-day origin between 29 February and 30 June 2020. The dashboard requires eight consecutive AQI readings to display the full lag history. The gold diamond is the following day's estimate.
+- **Model Performance** switches between validation and test scores and lets you inspect each model's residuals. The importance plot refers to the validation-selected learned model.
+
+Run `python -m pytest -q tests/test_dashboard.py` for the Streamlit smoke tests.

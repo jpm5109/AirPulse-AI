@@ -9,6 +9,11 @@ from src.feature_engineering import DAY, MODEL, daily_features
 def predict_next_day(history, city="Kolkata", as_of=None, model_path=MODEL):
     """Forecast from cleaned observations up to an explicit date or latest city day."""
     bundle = joblib.load(model_path)
+    return predict_from_bundle(history, bundle, city, as_of)
+
+
+def predict_from_bundle(history, bundle, city="Kolkata", as_of=None):
+    """Apply an already loaded pipeline with the same point-in-time checks."""
     meta = bundle["metadata"]
     if city not in meta["supported_cities"]:
         raise ValueError(f"Unsupported city: {city}")
