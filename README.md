@@ -1,5 +1,11 @@
 # AirPulse AI
 
+**Techno India University** · Advanced Data Science Lab
+
+**Jeet Prosad Mandal** (241013007113) and **Ashif Anowar** (241013007124)
+
+[Download the PowerPoint presentation](https://github.com/jpm5109/AirPulse-AI/raw/refs/heads/main/reports/AirPulse_AI.pptx)
+
 **Can a model forecast tomorrow’s air quality in Kolkata more accurately than repeating today’s reading?** In a historical replay over 123 days, the model selected by validation reduced mean absolute error from 11.35 to 10.80 AQI points. The gain was 4.81% and varied across periods.
 
 [Academic report (PDF)](reports/academic_report.pdf) · [Editable report](reports/academic_report.md) · [Examiner review](reports/examiner_review.md) · [Initial verification](reports/final_verification.md) · [Viva guide](reports/viva_questions.md) · [Presentation outline](reports/presentation_outline.md)
@@ -121,11 +127,11 @@ The example forecasts 174.31 points for 1 March. The recorded AQI was 196. The f
 
 The dataset lacks publication timestamps and explicit concentration units. Extreme readings remain flagged. One seasonal cycle limits inference, and the short test period cannot show year-round reliability. Same-day associations cannot establish causation. A future study should verify source units and timestamps, add weather forecasts issued by the origin, test multiple years using rolling origins, calibrate prediction intervals and evaluate other cities separately.
 
-## Team contributions
+## Presentation roles
 
-Complete these entries before submission. Record actual work and review responsibilities.
+The [12-slide PowerPoint](reports/AirPulse_AI.pptx) includes speaker notes and a handoff after slide 6.
 
-| Student | Roll number | Implementation and analysis | Review and presentation |
-| --- | --- | --- | --- |
-| [Student 1 name] | [Roll number 1] | [Contribution] | [Contribution] |
-| [Student 2 name] | [Roll number 2] | [Contribution] | [Contribution] |
+| Presenter | Student ID | Suggested speaking assignment |
+| --- | --- | --- |
+| Jeet Prosad Mandal | 241013007113 | Slides 1–6, research question, data quality, city comparisons and seasonal analysis |
+| Ashif Anowar | 241013007124 | Slides 7–12, forecasting, model evaluation, dashboard demonstration and conclusions |

@@ -1,10 +1,14 @@
 # AirPulse AI · Academic presentation
 
+[Open the PowerPoint with speaker notes](AirPulse_AI.pptx)
+
+**Jeet Prosad Mandal (241013007113)** presents slides 1–6. **Ashif Anowar (241013007124)** presents slides 7–12.
+
 **12 slides · approximately 10 minutes.** Use navy headings, teal for observed data and orange for predictions. Keep chart units and dates visible. Credit Rohan Rao’s [Kaggle dataset](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) on the data slide and cite the [report](academic_report.pdf) for references.
 
 ## 1. Can we forecast tomorrow’s AQI? · 25 seconds
 
-Show AirPulse AI, [University], [Course], [Student 1 and roll number], [Student 2 and roll number] and [Professor]. Open with the challenge of improving on today’s reading in Kolkata.
+Introduce AirPulse AI for Advanced Data Science Lab at Techno India University. Open with the challenge of improving on today’s reading in Kolkata.
 
 ## 2. What counts as a useful forecast? · 35 seconds
 
@@ -48,4 +52,4 @@ Open **AQI Forecast**, choose Kolkata and 29 February 2020. Show 174.31 predicte
 
 ## 12. What we can conclude · 55 seconds
 
-The selected model improved on persistence over this window. One city, seasonal differences and unverified reporting times limit generalisation. Propose more years, time-stamped weather forecasts and calibrated uncertainty. Close with [team contributions], acknowledgements and questions. Keep the [viva guide](viva_questions.md) ready.
+The selected model improved on persistence over this window. One city, seasonal differences and unverified reporting times limit generalisation. Propose more years, time-stamped weather forecasts and calibrated uncertainty. Invite questions from the audience. Keep the [viva guide](viva_questions.md) ready.

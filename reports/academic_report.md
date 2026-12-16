@@ -2,17 +2,12 @@
 
 ## Historical air quality in India and next-day AQI forecasting for Kolkata
 
-BTech CSE · Data Science semester project
+Techno India University
 
-| Academic details | To be completed |
+| Advanced Data Science Lab | Student ID |
 | --- | --- |
-| University | [University name] |
-| College and department | [College and department] |
-| Course and semester | [Course code, semester and academic year] |
-| Student 1 | [Name] · [Roll number] |
-| Student 2 | [Name] · [Roll number] |
-| Faculty supervisor | [Professor name, designation and department] |
-| Submission | [Date] |
+| Jeet Prosad Mandal | 241013007113 |
+| Ashif Anowar | 241013007124 |
 
 ## Abstract
 

@@ -122,3 +122,9 @@ Before submission, supply the institutional details, supervisor, names, roll num
 ## Independent review after 7664cef
 
 [Examiner review](reports/examiner_review.md) records the failure reproductions and statistical sensitivity check. Training now fingerprints the dashboard artifacts. Forecast replay checks the historical snapshot and performance tables are checked before rendering. A root pytest configuration fixes standalone test discovery. The five-notebook clean rebuild matched the submitted evidence before these changes. Retraining and rerunning Notebook 05 preserved all scores. Both test entry points passed 28 tests and Chromium rendered six pages. The original 25-test verification describes the prior revision. Academic identifiers and actual team contributions still need completion.
+
+## Joint academic presentation
+
+- Added the university, subject and both presenters’ names and student IDs to the README, academic report and PowerPoint.
+- Prepared 12 slides with presenter notes, four editable charts, four tables and a historical dashboard screenshot. Jeet presents slides 1–6 and Ashif presents slides 7–12.
+- Checked the PowerPoint package, slide geometry and speaker notes. Reviewed rendered slides and the updated PDF cover. The project suite passed all 28 tests. No model parameters or results changed.

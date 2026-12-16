@@ -1,5 +1,7 @@
 # AirPulse AI · Independent submission review
 
+> **Presentation update.** This review predates the [joint presentation](AirPulse_AI.pptx). The team has since supplied the university, subject, names and student IDs. The report and README now include those details. The professor and submission date remain unspecified.
+
 **Decision.** The checked-in historical Kolkata demonstration passes technical review after the changes below. No unresolved critical or high-severity technical defect was found in the tested workflow. The university submission remains incomplete until the students supply the administrative details and confirm their contributions.
 
 The review began at commit 7664cef. Locations below use that revision for the original defects. The review used the archived source data, code, stored outputs and an independent run. It did not rely on prior pass counts.
