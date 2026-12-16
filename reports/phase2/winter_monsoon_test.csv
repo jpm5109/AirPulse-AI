@@ -1,0 +1,2 @@
+test_id,city,start,end,method,contrast,lag_days,n,winter_n,monsoon_n,effect,se,low,high,z,p_two_sided,alpha,reject
+0,Kolkata,2018-10-01,2019-09-30,OLS HAC Bartlett corrected,winter minus monsoon,14,365,90,122,265.0859745,19.75481889,226.3672409,303.804708,13.41880054,4.69246575e-41,0.05,True

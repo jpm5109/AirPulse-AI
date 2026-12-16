@@ -1,6 +1,6 @@
 # AirPulse AI
 
-Historical Indian air quality analysis and next-day AQI forecasting, starting with Kolkata. Phase 1 provides a structurally cleaned dataset and data quality reports. See [the plan](PLANS.md) and [verification log](PROGRESS.md).
+Historical Indian air quality analysis and next-day AQI forecasting, starting with Kolkata. The project includes structural cleaning, historical comparisons and a seasonal analysis for Kolkata. See [the plan](PLANS.md) and [verification log](PROGRESS.md).
 
 ## Reproduce the setup
 
@@ -11,11 +11,12 @@ uv venv
 source .venv/bin/activate
 uv pip install -r requirements.txt
 uv pip check
-python -m pytest -q
 jupyter nbconvert --execute --to notebook --inplace notebooks/01_data_acquisition.ipynb notebooks/02_data_cleaning.ipynb
+jupyter nbconvert --execute --to notebook --inplace notebooks/03_exploratory_analysis.ipynb notebooks/04_statistical_analysis.ipynb
+python -m pytest -q
 ```
 
-The last command refreshes both notebooks in place and regenerates the CSV reports under reports/ and data/processed/cleaned_air_quality.csv. The original AirPulse_AI_01_Data_Acquisition.ipynb remains available for the Phase 0 profile. For interactive use run `jupyter notebook` with the environment active. Choose its Python 3 kernel.
+The notebook commands refresh the four numbered notebooks in place, regenerate data/processed/cleaned_air_quality.csv and update the reports. See [figures](reports/figures/) and [numerical results](reports/phase2/) for the Phase 2 outputs. The original AirPulse_AI_01_Data_Acquisition.ipynb remains available for the Phase 0 profile. For interactive use run `jupyter notebook` with the environment active. Choose its Python 3 kernel.
 
 Edit direct dependencies in requirements.in. Regenerate pins with `uv pip compile --universal requirements.in -o requirements.txt` and repeat the checks. Pandas 2 preserves the original notebook's object-column summaries. Linux x86-64 uses the CPU build of XGBoost. KaggleHub is optional and only used in a commented download example.
 

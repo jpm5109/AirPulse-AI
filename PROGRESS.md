@@ -56,10 +56,21 @@ The export data/processed/cleaned_air_quality.csv retains every original reading
 - Open issues include unverified concentration units, 543 AQI readings above 500, 256 PM2.5 values above PM10, and identical NO and CO in 1,317 of 1,400 jointly observed Ahmedabad records. Verify provenance before interpreting these patterns. No source corrections were assumed.
 - Phase 2 should compare overlapping observation periods and assess seasonal effects with serial dependence in mind. Use training dates for model decisions. Validation and test cover different seasons, and 2020 is partial.
 
+## Phase 2 · Exploration and statistical analysis complete
+
+- [Notebook 03](notebooks/03_exploratory_analysis.ipynb) covers the 26-city archive, Delhi time series, matched 2019 dates, categories, particles, missingness and Kolkata seasonal and pollutant relationships.
+- [Notebook 04](notebooks/04_statistical_analysis.ipynb) reports descriptive statistics, pairwise correlations, daily dependence, weekly and monthly aggregates and one two-sided seasonal test. See [11 figures](reports/figures/) and [21 CSV tables](reports/phase2/).
+- The [archive](reports/phase2/descriptive_statistics.csv) has 24,850 observed AQI values among 29,531 rows. Mean AQI was 166.46, median 118 and standard deviation 140.70. Reporting windows vary. On [365 shared days in 2019](reports/phase2/matched_2019_summary.csv), Delhi averaged 232.10, Kolkata 143.91 and Mumbai 107.95 points.
+- [Kolkata correlations](reports/phase2/aqi_correlations.csv) use available pairs through 30 September 2019. PM2.5 had Pearson r of 0.974 and Spearman ρ of 0.934 over 479 paired days. The AQI formula can include particulate measurements. Same-day associations provide no evidence of causation or out-of-sample forecasting performance.
+- The [seasonal test](reports/phase2/winter_monsoon_test.csv) uses 365 consecutive training dates from October 2018 through September 2019. Winter averaged 323.58 versus 58.49 during monsoon. Lag-one residual autocorrelation was 0.825. A seasonal indicator model with Bartlett HAC errors at 14 days estimated a winter excess of 265.09 points (95% CI 226.37–303.80, Wald z = 13.419, two-sided p ≈ 4.69 × 10⁻⁴¹). Reject equality at α = 0.05 under the model. [Intervals at 7 and 28 days](reports/phase2/hac_sensitivity.csv) also exclude zero.
+- Interpretation remains exploratory. One cycle cannot establish between-year variability. Serial dependence, changing conditions, uneven coverage, uncertain pollutant units and the Phase 1 flags remain limitations. The p-value uses an asymptotic approximation.
+- Both notebooks executed with jupyter nbconvert and passed nbformat validation (16 code cells, 11 embedded charts). Verified PNG integrity and 300 dpi metadata. Both data checksums are unchanged. python -m pytest -q passed all 13 tests including tests/test_phase2.py checks of matched dates, coefficients and an independent calculation of the HAC contrast. README.md includes the reproduction commands.
+- Next, build calendar-aligned forecasting features using only available history. Keep the Phase 1 target-date boundaries and compare all methods on the same eligible dates. Full-archive summaries and the 2019 comparison are descriptive only.
+
 ## Remaining milestones
 
 - [x] Phase 1 · Cleaning and chronological boundaries
-- [ ] Phase 2 · EDA and hypothesis testing
+- [x] Phase 2 · EDA and hypothesis testing
 - [ ] Phase 3 · Forecast comparison and reproducible training
 - [ ] Phase 4 · Dashboard, report and clean rerun
 
