@@ -36,3 +36,29 @@ export XDG_CACHE_HOME=/workspace/work/cache MPLCONFIGDIR=/workspace/work/mpl
 export JUPYTER_CONFIG_DIR=/workspace/work/jupyter JUPYTER_DATA_DIR=/workspace/work/jupyter-data
 export IPYTHONDIR=/workspace/work/ipython JUPYTER_RUNTIME_DIR=/workspace/work/runtime
 ```
+
+## Next-day AQI for Kolkata
+
+From the repository root with the environment active, regenerate the training artifacts and refresh the [forecast notebook](notebooks/05_machine_learning.ipynb).
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m src.train
+jupyter nbconvert --execute --to notebook --inplace notebooks/05_machine_learning.ipynb
+python -m pytest -q
+```
+
+The notebook reads the frozen run by default and exports the linear SHAP decomposition. See [model metadata](models/metadata.json) for the ordered 41 features, versions, horizon, supported city, split dates and scores. [Phase 3 reports](reports/phase3/) include CV results, predictions indexed by target date, residuals and validation explanations. The selected pipeline is bundled in models/kolkata.joblib. Load only trusted Joblib files.
+
+### Dashboard replay
+
+```python
+import pandas as pd
+from src.feature_engineering import DATA
+from src.predict import predict_next_day
+
+history = pd.read_csv(DATA, parse_dates=["Date"])
+forecast = predict_next_day(history, city="Kolkata", as_of="2020-02-29")
+print(forecast)
+```
+
+Provide cleaned daily City, Date, AQI, PM2.5, PM10, NO2, O3 and CO columns. Include the preceding seven calendar days for complete lag history. The function ignores later observations, requires current AQI, and uses training medians for unavailable predictors. Origins before the end of validation are rejected. For historical evaluation, use origins from 29 February through 30 June 2020. Omitting as_of uses the latest city reading. No observed next-day target is available after 1 July 2020. Clearly label predictions and observations separately.

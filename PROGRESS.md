@@ -67,11 +67,30 @@ The export data/processed/cleaned_air_quality.csv retains every original reading
 - Both notebooks executed with jupyter nbconvert and passed nbformat validation (16 code cells, 11 embedded charts). Verified PNG integrity and 300 dpi metadata. Both data checksums are unchanged. python -m pytest -q passed all 13 tests including tests/test_phase2.py checks of matched dates, coefficients and an independent calculation of the HAC contrast. README.md includes the reproduction commands.
 - Next, build calendar-aligned forecasting features using only available history. Keep the Phase 1 target-date boundaries and compare all methods on the same eligible dates. Full-archive summaries and the 2019 comparison are descriptive only.
 
+## Phase 3 · Kolkata forecasting complete
+
+[Notebook 05](notebooks/05_machine_learning.ipynb) documents the 41 predictors, training-only medians, date alignment, model selection, error analysis and explanations. The four modules in src/ cover feature engineering, training, evaluation and dashboard prediction. [Metadata](models/metadata.json) records the one-day horizon, supported city, schema, configuration and metrics. models/kolkata.joblib includes the selected fitted pipeline. models/best_learned.joblib holds the leading learned pipeline, which is also the selected model here.
+
+Four [expanding folds](reports/phase3/folds.csv) checked 60 later targets each inside 477 training pairs. [CV](reports/phase3/cv.csv) chose settings by mean fold MAE. After training-only refits, validation MAE over 152 targets selected Linear Regression before scoring 123 held-out targets. Fixed models used actual daily observations as they became available. The validation period ran from October 2019 through February 2020 and the test from 1 March through 1 July 2020.
+
+| Model | Validation MAE | Test MAE | Test RMSE | Test R² | Test MAE reduction vs persistence |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Persistence | 35.16 | 11.35 | 16.64 | 0.8116 | 0.00% |
+| Linear Regression | 26.86 | 10.80 | 14.41 | 0.8587 | 4.81% |
+| Random Forest | 29.66 | 10.27 | 14.02 | 0.8662 | 9.48% |
+| Gradient Boosting | 27.64 | 10.69 | 14.47 | 0.8575 | 5.82% |
+| XGBoost | 27.97 | 9.71 | 13.37 | 0.8784 | 14.47% |
+
+- [Full comparison](reports/phase3/comparison.csv) and [daily predictions](reports/phase3/test_predictions.csv). XGBoost scored best on test. The selected model remains Linear Regression to preserve the holdout. Its mean observed-minus-predicted residual was −2.93 points. Its validation advantage of 23.60% shrank to 4.81% on test.
+- [Historical forecasts](reports/figures/12_forecast.png), [residuals](reports/figures/13_residuals.png) and [validation permutation importance](reports/figures/14_importance.png). Seven-day AQI mean and current PM10 led permutation importance. Exact linear interventional SHAP and native XGBoost TreeSHAP contributions reconstruct validation predictions. Correlated inputs limit attribution and no causal inference is implied.
+- Ran python -m src.train, executed all seven Notebook 05 code cells through nbconvert and validated the notebook. Reloaded models matched held-out predictions. python -m pytest -q passed 17 tests including four forecasting tests covering future mutation, city isolation, missing days, lags, labels, training medians, chronological boundaries, scores and dashboard replay. Raw and cleaned data hashes remain unchanged.
+- Limitations include short seasonal windows, dependent errors, unverified end-of-day reporting times and a single supported city. Separate validation is needed before expansion. No live data or guaranteed future improvement. Next, connect src.predict.predict_next_day to a historical Streamlit demo, prepare the report and rehearse the clean rerun.
+
 ## Remaining milestones
 
 - [x] Phase 1 · Cleaning and chronological boundaries
 - [x] Phase 2 · EDA and hypothesis testing
-- [ ] Phase 3 · Forecast comparison and reproducible training
+- [x] Phase 3 · Forecast comparison and reproducible training
 - [ ] Phase 4 · Dashboard, report and clean rerun
 
 For each phase record changed files, commands, results, unresolved issues and the next handoff here. Acceptance criteria are in PLANS.md.
