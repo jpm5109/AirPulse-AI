@@ -1,18 +1,101 @@
-/* Frosted surfaces over a fixed sky. The base colors also work without blur. */
+/* The ridge stays fixed behind the dashboard as readings scroll past. */
+:root {
+  --sky: #08152b;
+  --ink: #f6faff;
+  --detail: #dceaff;
+  --accent: #9cecff;
+  --edge: #ebf6ff40;
+  --panel: rgba(8,24,48,.64);
+  --rail: rgba(7,19,39,.54);
+  --glint: #f2fbff48;
+  --wash: linear-gradient(100deg, #07182bb3 8%, #111b4266 60%, #181f4730);
+}
+:root[data-airpulse="day"] {
+  --sky: #cbdcda;
+  --ink: #102d3a;
+  --detail: #254253;
+  --accent: #005e69;
+  --edge: #ffffff94;
+  --panel: rgba(248,253,255,.74);
+  --rail: rgba(233,245,247,.66);
+  --glint: #ffffffee;
+  --wash: linear-gradient(110deg, #e0f3ffe0 5%, #e1edf66b 54%, #ffffff12);
+}
 .stApp {
-  background:
-    radial-gradient(ellipse at 88% 2%, #493b89 0%, transparent 44%),
-    radial-gradient(ellipse at 24% 0%, #065369 0%, transparent 47%),
-    radial-gradient(ellipse at 72% 100%, #142f62, transparent 52%),
-    #080f25;
-  background-attachment: fixed;
+  isolation: isolate;
+  background: var(--sky);
+  color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
+.stApp::before, .stApp::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: linear-gradient(transparent 44%, var(--sky) 98%), var(--wash),
+              url("./app/static/night.jpg") center bottom / cover no-repeat;
+  height: max(720px, 78vh);
+}
+.stApp::after {
+  background-image: linear-gradient(transparent 45%, var(--sky) 98%), var(--wash),
+                    url("./app/static/day.jpg");
+  opacity: 0; transition: opacity .55s ease;
+}
+:root[data-airpulse="day"] .stApp::after {opacity: 1}
+
+/* A sliding lens bends the scene behind the labels, leaving text crisp. */
+.appearance {position: relative; height: 0; z-index: 1}
+#sky-switch {
+  --slide: 100%;
+  position: absolute; top: 0; right: 0; display: flex; align-items: center;
+  width: 204px; height: 52px; padding: 4px;
+  background: linear-gradient(125deg,#b2d9ff30,#11203a44), #142c4838;
+  border: 1px solid #ffffff63; border-radius: 999px;
+  box-shadow: inset 0 1px 1px #ffffff4d, inset 0 -2px 5px #07193724, 0 6px 20px #0919361c;
+  -webkit-backdrop-filter: blur(5px) saturate(145%);
+  backdrop-filter: blur(5px) saturate(145%);
+  color: white; font: 600 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+#sky-switch[aria-checked="false"] {--slide: 0%; color: #102736; background: #ffffff48}
+#sky-switch:focus-visible {outline: 3px solid var(--accent); outline-offset: 4px}
+#sky-switch :is(.day,.night) {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  pointer-events: none; position: relative;
+}
+#sky-switch > svg {position: absolute}
+#sky-switch :is(.day,.night)::before {
+  content: ""; width: 19px; height: 19px; background: currentColor;
+  mask: var(--glyph) center / contain no-repeat;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+}
+#sky-switch .day {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'/%3E%3C/svg%3E");
+}
+#sky-switch .night {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 14A9.2 9.2 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z'/%3E%3C/svg%3E");
+}
+#sky-switch[aria-checked="false"] .day::before {background: #b45b00}
+.lens {
+  position: absolute; inset: 3px auto 3px 4px; width: calc(50% - 4px);
+  border-radius: inherit; transform: translateX(var(--slide));
+  transition: transform .45s cubic-bezier(.2,1.45,.33,1);
+  background: linear-gradient(155deg,#ffffff55, #ffffff08 45%, #98eaff42);
+  box-shadow: inset 1px 1px 1px #ffffffed, inset -1px -1px 1px #ffffffb0,
+              inset 0 -4px 9px #87ccff44, 0 3px 10px #041c4233;
+  pointer-events: none;
+}
+.lens::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  backdrop-filter: blur(2px) saturate(180%);
+  backdrop-filter: url("#lens-ripple") blur(1px) saturate(180%);
+}
+#sky-switch:active .lens {transform: translateX(var(--slide)) scale(1.07,1.12)}
+#sky-switch.dragging .lens {transition: none}
+#sky-switch[aria-checked="false"] .lens {background-color: #ffffff8a}
+
 [data-testid="stHeader"] {background: transparent}
-[data-testid="stMainBlockContainer"] {padding: 3.4rem 3rem 2rem; max-width: 1500px}
+[data-testid="stMainBlockContainer"] {padding: 4rem 3rem 2rem; max-width: 1500px}
 [data-testid="stSidebar"] {
-  background: rgba(7, 15, 37, .68);
-  backdrop-filter: blur(28px);
+  background: var(--rail);
+  backdrop-filter: blur(24px) saturate(135%);
   border-right: 1px solid #ffffff24;
 }
 [data-testid="stSidebarUserContent"] {padding-top: 0}
@@ -26,42 +109,92 @@
   background: linear-gradient(120deg,#358cec70,#85d6ff26);
   box-shadow: inset 0 1px 1px #ffffff55, inset 0 0 0 1px #95caff42;
 }
-[data-testid="stSidebar"] label:has(input:checked) p {color: white; font-weight: 600}
+[data-testid="stSidebar"] label:has(input:checked) p {color: var(--ink); font-weight: 600}
 [data-testid="stSidebar"] label:has(input:focus-visible) {outline: 2px solid #9cecff}
 [data-testid="stSidebar"] [role="radiogroup"] label>div>div:first-child {display: none}
-[data-testid="stSidebar"] [role="radiogroup"] p {font-size: .96rem; color: #d8e6fa}
+[data-testid="stSidebar"] [role="radiogroup"] p {font-size: .96rem; color: var(--detail)}
 [data-testid="stSidebar"] [role="radiogroup"] span {margin-right: .45rem}
 [class*="st-key-glass-"], [data-testid="stMetric"], .forecast {
-  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), #0c193a70;
-  border: 1px solid #e8f4ff30 !important;
+  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), var(--panel);
+  border: 1px solid var(--edge) !important;
   border-radius: 24px !important;
-  box-shadow: inset 0 1px 1px #ffffff26, 0 10px 25px #030c221f;
-  -webkit-backdrop-filter: blur(22px) saturate(125%);
-  backdrop-filter: blur(22px) saturate(125%);
+  box-shadow: inset 0 1px 1px var(--glint), 0 10px 25px #030c221f;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
 }
 [data-testid="stMetric"], .forecast {
   padding: 1.15rem 1.35rem;
-  background: linear-gradient(120deg, #c2eaff26, #ffffff0a);
+  background: linear-gradient(120deg, #c2eaff26, #ffffff0a), color-mix(in srgb, var(--panel) 72%, transparent);
 }
 [data-testid="stMetricValue"] {letter-spacing: -.04em; font-weight: 650}
 [data-testid="stMetricValue"]>div {font-size: clamp(1.4rem, 2.4vw, 2.4rem)}
-[data-testid="stMetricLabel"] p, [data-testid="stCaptionContainer"] p {color: #cfdef2}
+[data-testid="stMetricLabel"] p, [data-testid="stCaptionContainer"] p {color: var(--detail)}
 h1 {font-size: clamp(2rem, 3.3vw, 3.1rem) !important; letter-spacing: -.045em; padding: .1rem 0 .35rem !important}
 h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important}
 .brand {font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; display: flex; gap: 8px; align-items: center; margin-bottom: 1.6rem}
-.kicker {color: #a7edff; letter-spacing: .16em; font-weight: 700; font-size: .72rem}
-.sub {color: #d1e4fb; line-height: 1.5; margin-bottom: .6rem}
+.kicker {color: var(--accent); letter-spacing: .16em; font-weight: 700; font-size: .72rem}
+.sub {color: var(--detail); line-height: 1.5; margin-bottom: clamp(24px, 5vh, 64px); max-width: 680px}
 .legend {display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; font-size: .85rem}
-.legend div {display: flex; align-items: center; color: #dbe9ff; gap: .4rem}
+.legend div {display: flex; align-items: center; color: var(--detail); gap: .4rem}
 .legend i {height: .58rem; width: .58rem; border-radius: 50%; flex-shrink: 0}
-.legend b {margin-left: auto; color: white}
+.stApp .legend b {margin-left: auto; color: var(--ink)}
+/* Native headings and controls inherit the chosen scene's contrast. */
+.stApp :is(h1,h2,h3,.brand,[data-testid="stMetricValue"],[data-testid="stMarkdownContainer"]) {color: var(--ink)}
+.stApp [data-testid="stCaptionContainer"] {opacity: 1}
+.stApp [data-testid="stCaptionContainer"] p {color: var(--detail)}
+.stApp .kicker {padding-top: 5px}
+.stApp .brand span, .stApp a {color: var(--accent) !important}
+.stApp h1 {max-width: calc(100% - 224px)}
+.stApp .sub {color: var(--detail)}
+[data-testid="stSidebar"] hr {border-color: var(--edge)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background-color: var(--rail)}
+
+/* Daylight overrides for the dark native Streamlit and Plotly palettes. */
+:root[data-airpulse="day"] [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: #ffffff91; box-shadow: inset 0 1px white,0 3px 10px #103a4d12;
+}
+:root[data-airpulse="day"] :is([data-testid="stDataFrame"],[data-testid="stDateInput"],
+    [data-testid="stSelectbox"],[data-testid="stMultiSelect"],[data-baseweb="popover"],
+    [data-testid="stDownloadButton"],[data-testid="stHeader"] button,[data-testid="stSidebar"] button) {
+  filter: invert(1) hue-rotate(180deg);
+}
+:root[data-airpulse="day"] :is([data-testid="stSelectbox"],[data-testid="stDateInput"],
+    [data-testid="stMultiSelect"]) [data-testid="stWidgetLabel"] p {color: #e5f3ff}
+/* Keep selected city chips high-contrast inside the light input. */
+:root[data-airpulse="day"] [data-testid="stMultiSelectTagsContainer"] > :not(input):not(:has(input)) {
+  filter: invert(1) hue-rotate(180deg);
+}
+:root[data-airpulse="day"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] p {color: var(--ink)}
+:root[data-airpulse="day"] [data-testid="stRadioOption"] p {color: var(--ink)}
+:root[data-airpulse="day"] .forecast strong + strong {color: var(--ink) !important}
+:root[data-airpulse="day"] .js-plotly-plot :is(.xtick,.ytick,.g-xtitle,.g-ytitle,.legend,.annotation,.cbaxis) text {
+  fill: var(--detail) !important;
+}
+:root[data-airpulse="day"] .js-plotly-plot .ygrid {stroke: #17344524 !important}
+:root[data-airpulse="day"] .js-plotly-plot :is(.scatterlayer,.barlayer,.legend .layers) {filter: brightness(.66) saturate(145%)}
+:root[data-airpulse="day"] .js-plotly-plot .pielayer path.surface {stroke: #f1faff !important}
+@media (max-width: 1080px) {
+  [data-testid="stMainBlockContainer"] {padding-inline: 1.5rem}
+  .stApp h1 {max-width: 100%; padding-top: 1.2rem !important}
+}
 @media (max-width: 900px) {
   [data-testid="stMainBlockContainer"] {padding: 4rem 1rem 1rem}
-  [data-testid="stSidebar"] {background: #09152df5}
+  [data-testid="stSidebar"] {background: color-mix(in srgb,var(--sky) 85%,var(--rail))}
   .legend {grid-template-columns: 1fr}
+}
+@media (max-width: 640px) {
+  #sky-switch {width: 158px; height: 44px; font-size: 13px}
+  #sky-switch :is(.day,.night)::before {width: 16px; height: 16px}
+  .stApp .kicker {font-size: 10px; letter-spacing: .06em}
+  .stApp .kicker:not(.forecast *) {max-width: calc(100% - 164px)}
+  .stApp h1 {padding-top: 1.35rem !important}
+  .sub {margin-bottom: 16px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp::after, #sky-switch .lens {transition: none}
 }
 @media (prefers-reduced-transparency: reduce) {
   [class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebar"] {
-    background: #122340; backdrop-filter: none;
+    background: var(--sky); backdrop-filter: none;
   }
 }

@@ -25,6 +25,8 @@ SEASONS = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 SOURCE = "https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india"
 st.set_page_config(page_title="AirPulse AI", page_icon="🌬️", layout="wide")
 st.html(ROOT / "dashboard/style.css")
+# The switch contains only bundled markup and code, never user input.
+st.html(ROOT / "dashboard/appearance.html", unsafe_allow_javascript=True)
 
 
 @st.cache_data(show_spinner=False)

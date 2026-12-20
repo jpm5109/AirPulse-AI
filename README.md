@@ -21,7 +21,9 @@ uv pip install -r requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). In **AQI Forecast**, choose Kolkata and 29 February 2020 to replay the next day’s forecast. The archive ends on 1 July 2020.
+Open [localhost:8501](http://localhost:8501). Click or drag the glass switch in the upper right to change between **Day** and **Night**. You can also focus it with Tab and use Space or the arrow keys. Night is the default. Your browser remembers the choice when local storage is available.
+
+In **AQI Forecast**, choose Kolkata and 29 February 2020 to replay the next day’s forecast. The archive ends on 1 July 2020.
 
 ## Forecasting question
 
@@ -132,3 +134,7 @@ For 1 March, linear regression forecasts 174.31 and the forest forecasts 178.64.
 ## Limitations and future improvements
 
 The dataset lacks publication timestamps and explicit concentration units. Extreme readings remain flagged. One seasonal cycle limits inference, and the short test period cannot show year-round reliability. Same-day associations cannot establish causation. A future study should verify source units and timestamps, add weather forecasts issued by the origin, test multiple years using rolling origins, calibrate prediction intervals and evaluate other cities separately.
+
+## Visual credits
+
+The switch takes inspiration from [FreeFrontend’s liquid glass pill](https://freefrontend.com/code/2025-06-12-css-liquid-glass/). The decorative [misty hills](https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05) and [mountain night sky](https://images.unsplash.com/photo-1519681393784-d120267933ba) photographs are bundled under the [Unsplash License](https://unsplash.com/license). The scenes follow your appearance setting, independently of the selected city, date and air quality.

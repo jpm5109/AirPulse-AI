@@ -1,0 +1,80 @@
+<!-- Appearance stays in the browser so switching never reruns the forecast. -->
+<div class="appearance">
+  <button type="button" id="sky-switch" role="switch" aria-label="Night mode" aria-checked="true"
+          title="Switch between day and night">
+    <span class="lens" aria-hidden="true"></span>
+    <span class="day">
+      Day
+    </span>
+    <span class="night">
+      Night
+    </span>
+  </button>
+</div>
+<script>
+(() => {
+  const button = document.getElementById("sky-switch");
+  const root = document.documentElement;
+  const key = "airpulse.appearance";
+  function setMode(mode) {
+    root.dataset.airpulse = mode;
+    button.setAttribute("aria-checked", String(mode === "night"));
+    try { localStorage.setItem(key, mode); } catch { /* Storage may be blocked in embeds. */ }
+  }
+  let choice = root.dataset.airpulse;
+  try { choice = localStorage.getItem(key) || choice; } catch {}
+  setMode(choice === "day" ? "day" : "night");
+
+  // Drag with touch or a mouse. A short tap, Enter and Space use native click.
+  let start, dragged = false;
+  button.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    button.setPointerCapture(e.pointerId);
+    start = e.clientX;
+    dragged = false;
+  };
+  button.onpointermove = e => {
+    if (start === undefined || !button.hasPointerCapture(e.pointerId)) return;
+    if (Math.abs(e.clientX - start) > 5) dragged = true;
+    if (!dragged) return;
+    const box = button.getBoundingClientRect();
+    const fraction = (e.clientX - box.left) / box.width;
+    button.style.setProperty("--slide", Math.min(100, Math.max(0, fraction * 200 - 50)) + "%");
+    button.classList.add("dragging");
+  };
+  button.onpointerup = e => {
+    if (start === undefined || !e.isPrimary) return;
+    const box = button.getBoundingClientRect();
+    if (dragged) setMode(e.clientX < box.left + box.width / 2 ? "day" : "night");
+  };
+  button.onlostpointercapture = () => {
+    start = undefined;
+    button.classList.remove("dragging");
+    button.style.removeProperty("--slide");
+  };
+  button.onclick = e => {
+    if (!dragged || e.detail === 0) setMode(root.dataset.airpulse === "day" ? "night" : "day");
+    dragged = false;
+  };
+  button.onkeydown = e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setMode(e.key === "ArrowLeft" ? "day" : "night");
+    }
+  };
+  // Distort only the light passing through the lens, not the labels.
+  if (!button.querySelector("svg")) {
+    function svg(parent, name, attributes) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      parent.appendChild(node);
+      return node;
+    }
+    const optics = svg(button, "svg", {width: 0, height: 0, "aria-hidden": true});
+    const filter = svg(optics, "filter", {id: "lens-ripple"});
+    svg(filter, "feTurbulence", {type:"fractalNoise", baseFrequency:".016 .035", numOctaves:2, result:"wave"});
+    svg(filter, "feDisplacementMap", {in:"SourceGraphic", in2:"wave", scale:12,
+        xChannelSelector:"R", yChannelSelector:"G"});
+  }
+})();
+</script>
