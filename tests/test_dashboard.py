@@ -40,8 +40,9 @@ def test_navigation_and_filters(app):
             assert app.warning and not app.dataframe
         if name == "Model Performance":
             app.main.radio[0].set_value("Validation").run()
-            app.selectbox[0].select("XGBoost").run()
-            assert app.metric[0].value == "26.86" and not app.exception
+            assert app.metric[0].value == "26.86"
+            app.selectbox[0].select("Random Forest").run()
+            assert app.metric[0].value == "31.01" and not app.exception
 
 
 def test_forecast_replay(app):
@@ -51,6 +52,9 @@ def test_forecast_replay(app):
     html = " ".join(item.proto.body for item in app.get("html"))
     assert f"{expected:.2f}" in html and category(expected)[0] in html
     assert "01 Jul 2020" in html
+    app.main.radio[0].set_value("Random Forest").run()
+    expected = pd.read_csv(fe.REPORTS / "test_predictions.csv").iloc[-1]["Random Forest"]
+    assert any(f"{expected:.2f}" in item.proto.body for item in app.get("html"))
 
 
 def test_unavailable_inputs(app, monkeypatch, tmp_path):
@@ -103,7 +107,7 @@ def test_wrong_bundle_is_rejected_before_loading(app, monkeypatch, tmp_path):
 
     (tmp_path / "metadata.json").write_bytes((fe.MODEL.parent / "metadata.json").read_bytes())
     alternate = tmp_path / fe.MODEL.name
-    alternate.write_bytes((fe.MODEL.parent / "best_learned.joblib").read_bytes())
+    alternate.write_bytes(fe.MODEL.read_bytes()[:-1])
     monkeypatch.setattr(fe, "MODEL", alternate)
     monkeypatch.setattr(joblib, "load", lambda *args: pytest.fail("Unverified bundle loaded"))
     navigate(app, "AQI Forecast")

@@ -1,12 +1,13 @@
 {
   "selected": "Linear Regression",
-  "best_learned": "Linear Regression",
+  "baseline": "Linear Regression",
   "selection": "minimum validation MAE",
   "supported_cities": [
     "Kolkata"
   ],
   "horizon_days": 1,
   "seed": 42,
+  "forest_trees": 32,
   "features": [
     "AQI",
     "PM2.5",
@@ -95,26 +96,14 @@
   },
   "validation_end": "2020-02-29",
   "parameters": {
-    "Persistence": {},
     "Linear Regression": {},
     "Random Forest": {
-      "model__max_depth": null,
-      "model__min_samples_leaf": 6
-    },
-    "Gradient Boosting": {
-      "model__max_depth": 2,
-      "model__n_estimators": 120
-    },
-    "XGBoost": {
-      "model__max_depth": 3,
-      "model__n_estimators": 120
+      "depth": 5
     }
   },
   "versions": {
     "python": "3.11.18",
     "pandas": "2.3.3",
-    "sklearn": "1.9.1",
-    "xgboost": "3.2.0",
     "numpy": "2.4.6",
     "joblib": "1.6.0"
   },
@@ -139,140 +128,62 @@
   "metrics": [
     {
       "period": "validation",
-      "model": "Persistence",
+      "model": "Linear Regression",
       "n": 152,
-      "MAE": 35.16447368421053,
-      "RMSE": 46.87630699932255,
-      "R2": 0.4988505689033411,
-      "mean_residual": 0.8223684210526315,
-      "lag1": 0.07858181204215721,
-      "p90_abs": 76.80000000000001,
+      "MAE": 26.86440532594722,
+      "RMSE": 33.462720812011696,
+      "R2": 0.744622305458263,
+      "mean_residual": 1.6329978049170726,
+      "lag1": 0.0704174846572241,
+      "p90_abs": 53.89026750601115,
       "MAE_saved": 0.0,
       "improvement_pct": 0.0
     },
     {
       "period": "validation",
-      "model": "Linear Regression",
-      "n": 152,
-      "MAE": 26.864405325947263,
-      "RMSE": 33.462720812011746,
-      "R2": 0.7446223054582624,
-      "mean_residual": 1.632997804917042,
-      "lag1": 0.07041748465722482,
-      "p90_abs": 53.89026750601047,
-      "MAE_saved": 8.300068358263264,
-      "improvement_pct": 23.60356202911162
-    },
-    {
-      "period": "validation",
       "model": "Random Forest",
       "n": 152,
-      "MAE": 29.65988919060912,
-      "RMSE": 38.96609306465223,
-      "R2": 0.6537145939829816,
-      "mean_residual": 5.584294654053013,
-      "lag1": -0.00961290211640864,
-      "p90_abs": 68.17737007727828,
-      "MAE_saved": 5.504584493601406,
-      "improvement_pct": 15.653823068801007
-    },
-    {
-      "period": "validation",
-      "model": "Gradient Boosting",
-      "n": 152,
-      "MAE": 27.63867028732918,
-      "RMSE": 35.927885914226486,
-      "R2": 0.705609502174167,
-      "mean_residual": 6.566766523935859,
-      "lag1": -0.0036298256691465,
-      "p90_abs": 60.38846184872004,
-      "MAE_saved": 7.525803396881347,
-      "improvement_pct": 21.40172341114995
-    },
-    {
-      "period": "validation",
-      "model": "XGBoost",
-      "n": 152,
-      "MAE": 27.9720485837836,
-      "RMSE": 37.019392418083434,
-      "R2": 0.6874503368389888,
-      "mean_residual": 7.585530055196662,
-      "lag1": 0.01237617164272125,
-      "p90_abs": 61.65446319580078,
-      "MAE_saved": 7.192425100426927,
-      "improvement_pct": 20.453669134983965
+      "MAE": 31.00792351888592,
+      "RMSE": 39.70334893137857,
+      "R2": 0.6404868808203901,
+      "mean_residual": 1.9280364593836912,
+      "lag1": 0.20243201686515275,
+      "p90_abs": 64.55973221475934,
+      "MAE_saved": -4.1435181929387,
+      "improvement_pct": -15.423822499196163
     },
     {
       "period": "test",
-      "model": "Persistence",
+      "model": "Linear Regression",
       "n": 123,
-      "MAE": 11.34959349593496,
-      "RMSE": 16.642095709179657,
-      "R2": 0.8115663013404409,
-      "mean_residual": -0.991869918699187,
-      "lag1": 0.09431670621253452,
-      "p90_abs": 25.39999999999999,
+      "MAE": 10.804243097473556,
+      "RMSE": 14.40934297509273,
+      "R2": 0.8587361951743336,
+      "mean_residual": -2.928415562584563,
+      "lag1": -0.11803737782830116,
+      "p90_abs": 24.53107461954998,
       "MAE_saved": 0.0,
       "improvement_pct": 0.0
     },
     {
       "period": "test",
-      "model": "Linear Regression",
-      "n": 123,
-      "MAE": 10.804243097473485,
-      "RMSE": 14.40934297509264,
-      "R2": 0.8587361951743354,
-      "mean_residual": -2.9284155625840658,
-      "lag1": -0.11803737782829961,
-      "p90_abs": 24.531074619549354,
-      "MAE_saved": 0.5453503984614745,
-      "improvement_pct": 4.80502141910898
-    },
-    {
-      "period": "test",
       "model": "Random Forest",
       "n": 123,
-      "MAE": 10.273347490345847,
-      "RMSE": 14.023325140914409,
-      "R2": 0.8662035627127448,
-      "mean_residual": 3.1134579475229156,
-      "lag1": 0.14842881038912348,
-      "p90_abs": 25.010984534000578,
-      "MAE_saved": 1.0762460055891125,
-      "improvement_pct": 9.482683287067395
-    },
-    {
-      "period": "test",
-      "model": "Gradient Boosting",
-      "n": 123,
-      "MAE": 10.688576194099873,
-      "RMSE": 14.471185463984424,
-      "R2": 0.8575210318949423,
-      "mean_residual": 0.6611712126678349,
-      "lag1": 0.28403699698143325,
-      "p90_abs": 25.88795239630794,
-      "MAE_saved": 0.661017301835086,
-      "improvement_pct": 5.824149579205987
-    },
-    {
-      "period": "test",
-      "model": "XGBoost",
-      "n": 123,
-      "MAE": 9.707683749315215,
-      "RMSE": 13.366566063165818,
-      "R2": 0.8784423654118484,
-      "mean_residual": 1.84542378371324,
-      "lag1": 0.2720455190438587,
-      "p90_abs": 23.462634277343746,
-      "MAE_saved": 1.6419097466197439,
-      "improvement_pct": 14.466683297580838
+      "MAE": 10.35981658367474,
+      "RMSE": 14.623582126004633,
+      "R2": 0.8545043265753056,
+      "mean_residual": 1.4793370904129246,
+      "lag1": 0.24326220056535863,
+      "p90_abs": 24.436333854671492,
+      "MAE_saved": 0.4444265137988168,
+      "improvement_pct": 4.11344422547046
     }
   ],
   "artifact_sha256": {
-    "kolkata.joblib": "caee8720dae2d4e3fc5c0e8ef3bda0f286383f6ca67fb36a0bc01a161846bd7d",
-    "comparison.csv": "673ff862d9ea114fc992c74d6be9f8fec6895c893efc646781afb8e1352bf673",
-    "validation_predictions.csv": "57ca1a210c11a2ff6092c7bcb701e89c797db92c651b1365f9f7c0ab16408fd7",
-    "test_predictions.csv": "5186deadc6396649a7097fe68196e8f36e440370f7b93d51a0a1cff010424c41",
-    "importance.csv": "038f27851f67567e7ed274e04ca0476762019c8ffd7a6957e2bfa5ab9d2288a4"
+    "kolkata.joblib": "07926361598306f31eba6eebd766cbfcbd68f77c40afcd8e25b9c74e28365068",
+    "comparison.csv": "8e8be1d53a27aa7660864cf0e7176f84918c8edbe4541ddaa1c4965d439ba4ba",
+    "validation_predictions.csv": "8a56e47d81221fe25071a0e94e542bfaa0764f6adde52e1080868d15b0c312ac",
+    "test_predictions.csv": "ca29761a65a3f3359c5b989bf7f89166d043ef921c863221af5f60e1a82bbed2",
+    "importance.csv": "f0f77ad825c8a436a87c6848a116b78eae975486827b3ced7f6df623346ee80b"
   }
 }

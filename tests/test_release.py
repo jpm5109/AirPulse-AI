@@ -89,8 +89,13 @@ def test_all_offsets_and_saved_forecasts():
         assert preds.index.equals(pd.date_range(span["start"], span["end"]))
         assert residuals.index.equals(preds.index)
         np.testing.assert_array_equal(preds.actual, y.loc[preds.index])
-        np.testing.assert_array_equal(preds.Persistence, x.loc[preds.index, "AQI"])
-        baseline = np.abs(preds.actual - preds.Persistence).mean()
+        assert list(preds) == ["actual", "Linear Regression", "Random Forest"]
+        for name, pipeline in bundle["models"].items():
+            np.testing.assert_allclose(preds[name], pipeline.predict(x.loc[preds.index]))
+        if split == "validation":
+            contributions = pd.read_csv(REPORTS / "linear_shap.csv", index_col=0)
+            np.testing.assert_allclose(contributions.sum(axis=1), preds["Linear Regression"])
+        baseline = np.abs(preds.actual - preds["Linear Regression"]).mean()
         for row in metrics[metrics.period == split].itertuples():
             err = (preds.actual - preds[row.model]).to_numpy()
             np.testing.assert_allclose(residuals[row.model], err, atol=2e-5)
@@ -110,7 +115,7 @@ def test_reported_scores_and_fold_selection():
     """Keep rounded headline results synchronised with machine-readable outputs."""
     cv = pd.read_csv(REPORTS / "cv.csv")
     fold_errors = cv.filter(regex=r"fold_\d+_MAE")
-    assert fold_errors.shape == (14, 4)
+    assert fold_errors.shape == (3, 4)
     np.testing.assert_allclose(fold_errors.mean(axis=1), cv.mean_MAE)
     chosen = cv[cv.chosen].set_index("model")
     pd.testing.assert_series_equal(chosen.mean_MAE.sort_index(), cv.groupby("model").mean_MAE.min())

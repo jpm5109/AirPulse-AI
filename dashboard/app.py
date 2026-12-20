@@ -24,37 +24,7 @@ PHASE2 = ROOT / "reports/phase2"
 SEASONS = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 SOURCE = "https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india"
 st.set_page_config(page_title="AirPulse AI · India", page_icon="🌬️", layout="wide")
-st.html("""
-<style>
-[data-testid="stMainBlockContainer"]{padding:3.4rem 3.2rem 2rem;max-width:1560px}
-[data-testid="stSidebar"]{border-right:1px solid #20344a}
-[data-testid="stSidebar"] [data-testid="stSidebarUserContent"]{padding-top:0}
-[data-testid="stSidebar"] [role="radiogroup"]{gap:.32rem}
-[data-testid="stSidebar"] [role="radiogroup"] label{width:100%!important;max-width:none!important;padding:.7rem .85rem;border-radius:10px;margin:0}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#172d46}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#103c42;box-shadow:inset 3px 0 #38d9c2}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p{color:#59e2cd;font-weight:600}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:focus-visible){outline:1px solid #38d9c2}
-[data-testid="stSidebar"] [role="radiogroup"] label>div>div:first-child{display:none}
-[data-testid="stSidebar"] [role="radiogroup"] p{font-size:.96rem;color:#bed0e3}
-[data-testid="stSidebar"] [role="radiogroup"] span{margin-right:.45rem}
-[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stMetric"]{background:#0e1e32}
-[data-testid="stMetric"]{padding:1rem 1.2rem;border:1px solid #263b51;border-radius:14px}
-[data-testid="stMetricValue"]{letter-spacing:-.04em;font-weight:650}
-[data-testid="stMetricValue"]>div{font-size:clamp(1.3rem,2.2vw,2.2rem)}
-[data-testid="stMetricLabel"] p{color:#b2c7da}
-h1{font-size:2.25rem!important;letter-spacing:-.045em;padding:.1rem 0 .35rem!important}
-h3{font-size:1.12rem!important;letter-spacing:-.01em;padding:0!important}
-.brand{font-size:1.55rem;font-weight:750;letter-spacing:-.05em;display:flex;gap:10px;align-items:center;margin-bottom:1.6rem}
-.kicker{color:#50d8c5;letter-spacing:.16em;font-weight:700;font-size:.72rem}
-.sub{color:#a9bfd4;line-height:1.5;margin:0 0 .6rem}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.2rem;font-size:.85rem}
-.legend div{display:flex;align-items:center;color:#c1d1e3;gap:.4rem}
-.legend i{height:.58rem;width:.58rem;border-radius:50%;flex-shrink:0}
-.legend b{margin-left:auto;color:#edf5ff}
-@media(max-width:850px){[data-testid="stMainBlockContainer"]{padding:4rem 1rem 1rem}.legend{grid-template-columns:1fr}}
-</style>
-""")
+st.html(ROOT / "dashboard/style.css")
 
 
 @st.cache_data(show_spinner=False)
@@ -85,7 +55,9 @@ def load_bundle(path, version, expected):
     try:
         bundle = joblib.load(BytesIO(payload))
         meta = bundle["metadata"]
-        if meta["horizon_days"] != 1 or list(bundle["pipeline"].feature_names_in_) != meta["features"]:
+        if meta["horizon_days"] != 1 or any(
+            pipeline.columns != meta["features"] for pipeline in bundle["models"].values()
+        ):
             raise ValueError("The saved model and its schema disagree.")
         return bundle
     except Exception as exc:
@@ -102,7 +74,7 @@ def bundle():
 
 
 def heading(title, description):
-    st.html('<div class="kicker">INDIA &nbsp; / &nbsp; HISTORICAL AIR QUALITY</div>')
+    st.html('<div class="kicker">INDIA &nbsp; / &nbsp; 2015 – 2020</div>')
     st.title(title, anchor=False)
     st.html(f'<div class="sub">{description}</div>')
 
@@ -114,7 +86,7 @@ def metrics(*items):
 
 @contextmanager
 def panel(title, subtitle=""):
-    with st.container(border=True):
+    with st.container(border=True, key=f"glass-{title}"):
         st.subheader(title, anchor=False)
         if subtitle:
             st.caption(subtitle)
@@ -147,7 +119,7 @@ def date_range(start, end, key):
 
 
 def overview(data):
-    heading("Air quality across India", "Explore historical pollution patterns, compare cities and replay next-day AQI forecasts with AirPulse AI.")
+    heading("Air quality across India", "Compare historical readings across cities and replay next-day forecasts for Kolkata.")
     observed = data.AQI.dropna()
     if observed.empty:
         st.warning("No AQI observations are available.")
@@ -275,14 +247,16 @@ def forecast(data):
         return
     if data.attrs["sha256"] != meta["data_sha256"]:
         raise ValueError("Cleaned data differs from the trained snapshot. Restore the matching data or retrain.")
-    result = predict_from_bundle(history, model, city, origin)
+    choices = list(model["models"])
+    method = st.radio("Forecast model", choices, index=choices.index(meta["selected"]), horizontal=True)
+    result = predict_from_bundle(history, model, city, origin, method)
     value = result["predicted_aqi"]
     if not np.isfinite(value) or value < 0:
         st.warning("The saved model returned an invalid AQI. No category is available.")
         return
     target = pd.Timestamp(result["target_date"])
     label, color = viz.category(value)
-    st.html(f"""<div style="background:linear-gradient(110deg,#12334a,#0d2437);padding:1.6rem;border-radius:16px;border:1px solid #225263">
+    st.html(f"""<div class="forecast">
     <div class="kicker">PREDICTED AQI &nbsp; / &nbsp; {target:%d %b %Y}</div>
     <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
     <strong style="font-size:3.8rem;letter-spacing:-.05em">{value:.2f}</strong>
@@ -307,23 +281,22 @@ def performance():
     pred = table(REPORTS / f"{split}_predictions.csv", ("target_date",), "target_date", hashes=hashes)
     imp = table(REPORTS / "importance.csv", index="feature", hashes=hashes).head(8).iloc[::-1]
     scores = results.loc[results.period.eq(split)].set_index("model")
-    key = scores.loc[selected]
+    name = st.selectbox("Inspect model", list(scores.index), index=list(scores.index).index(selected))
+    key = scores.loc[name]
     metrics(("MAE", f"{key.MAE:.2f}"), ("RMSE", f"{key.RMSE:.2f}"),
-            ("R²", f"{key.R2:.3f}"), ("MAE saved vs persistence", f"{key.improvement_pct:.2f}%"))
-    with panel(f"Selected model · {selected}", f"Lowest validation MAE after four expanding CV folds · {int(key.n)} {split} targets"):
+            ("R²", f"{key.R2:.3f}"), ("Forecast days", int(key.n)))
+    with panel(f"Validation winner · {selected}", f"Lowest validation MAE after four expanding CV folds · {int(key.n)} {split} targets"):
         st.dataframe(scores[["MAE","RMSE","R2","improvement_pct"]].rename(
-            columns={"R2":"R²","improvement_pct":"MAE reduction (%)"}).round(4))
-        st.caption("Lower MAE and RMSE are better. Persistence repeats today’s AQI. The test results do not change the validation selection.")
+            columns={"R2":"R²","improvement_pct":"MAE reduction vs linear (%)"}).round(4))
+        st.caption("Lower MAE and RMSE are better. A positive reduction means the forest made smaller absolute errors on average than linear regression.")
     with panel("Actual versus predicted AQI"):
-        name = st.selectbox("Inspect model", list(scores.index), index=list(scores.index).index(selected))
         plot(viz.trends(pred[["actual", name]].rename(columns={"actual":"Observed", name:"Predicted"})))
     left, right = st.columns(2)
     with left, panel("Residuals", f"{name} · Positive values indicate underprediction"):
         error = pred.actual - pred[name]
         plot(viz.residuals(error))
         st.caption(f"Mean residual {error.mean():+.2f} points · Lag-one correlation {error.autocorr():.3f}")
-    learned = validation.drop("Persistence").MAE.idxmin()
-    with right, panel("Feature importance", f"{learned} · Increase in validation MAE after shuffling"):
+    with right, panel("Feature importance", f"{selected} · Increase in validation MAE after shuffling"):
         plot(viz.bars(imp.increase_MAE, horizontal=True, errors=imp.sd))
         st.caption("Error bars show one standard deviation across ten shuffles. Related features can share information.")
 
@@ -333,8 +306,8 @@ def main():
              "AQI Forecast", "Model Performance"]
     icons = ["space_dashboard", "monitoring", "location_city", "query_stats", "air", "leaderboard"]
     with st.sidebar:
-        st.html("""<div class="brand"><img alt="" width="38" height="38" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICAgICAgICAgIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEyIiBmaWxsPSIjMTQzZTQ2Ii8+CiAgICAgICAgICA8cGF0aCBkPSJNNyAxNUgyMmE0IDQgMCAxIDAtNC00TTYgMjFIMzBhMyAzIDAgMSAwLTMtM005IDI3SDIxYTMgMyAwIDEgMS0zIDMiIHN0cm9rZT0iIzUwZTZjYiIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICAgICAgPC9zdmc+"><div>AirPulse <span style="color:#45dfc6">AI</span></div></div>
-          <div class="kicker">WORKSPACE</div>""")
+        st.html("""<div class="brand"><img alt="" width="38" height="38" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICAgICAgICAgIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEyIiBmaWxsPSIjMTQzZTQ2Ii8+CiAgICAgICAgICA8cGF0aCBkPSJNNyAxNUgyMmE0IDQgMCAxIDAtNC00TTYgMjFIMzBhMyAzIDAgMSAwLTMtM005IDI3SDIxYTMgMyAwIDEgMS0zIDMiIHN0cm9rZT0iIzUwZTZjYiIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICAgICAgPC9zdmc+"><div>AirPulse <span style="color:#8fdfff">AI</span></div></div>
+          <div class="kicker">EXPLORE</div>""")
         page = st.radio("Navigation", pages, label_visibility="collapsed",
                         format_func=lambda p: f":material/{icons[pages.index(p)]}:  {p}")
         st.divider()

@@ -2,7 +2,7 @@
 
 import plotly.graph_objects as go
 
-TEAL = "#38D9C2"
+TEAL = "#63E5E2"
 BLUE = "#78A9FF"
 AMBER = "#FFB660"
 COLORS = [TEAL, AMBER, BLUE, "#F583B3", "#B699FC", "#D6E878"]
@@ -25,13 +25,13 @@ def layout(fig, height=300, ylabel=None):
     fig.update_layout(
         template="plotly_dark", height=height, margin=dict(l=4, r=12, t=12, b=4),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Arial, sans-serif", size=12, color="#ACC1D6"),
+        font=dict(family="system-ui, sans-serif", size=12, color="#D5E4FC"),
         hoverlabel=dict(bgcolor="#142940", font_color="white"),
         legend=dict(orientation="h", y=1.03, x=0, yanchor="bottom"),
         colorway=COLORS, bargap=.28,
     )
     fig.update_xaxes(showgrid=False, automargin=True, zeroline=False)
-    fig.update_yaxes(gridcolor="#22364C", automargin=True, title=ylabel, zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(212,230,255,.13)", automargin=True, title=ylabel, zeroline=False)
     return fig
 
 
@@ -42,7 +42,7 @@ def trends(frame, ylabel="AQI", height=310, area=False):
             name=name, x=frame.index, y=frame[name], connectgaps=False,
             mode="lines+markers" if len(frame) < 36 else "lines",
             marker_size=5, line=dict(width=2.3, color=COLORS[i % len(COLORS)]),
-            fill="tozeroy" if area and i == 0 else None, fillcolor="rgba(56,217,194,.12)",
+            fill="tozeroy" if area and i == 0 else None, fillcolor="rgba(83,214,252,.16)",
             hovertemplate="%{y:.1f}<extra>%{fullData.name}</extra>",
         )
     fig.update_layout(hovermode="x unified", showlegend=len(frame.columns) > 1)

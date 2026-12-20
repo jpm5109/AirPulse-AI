@@ -1,11 +1,11 @@
 [theme]
 base = "dark"
-primaryColor = "#34D6BD"
-backgroundColor = "#081322"
-secondaryBackgroundColor = "#12243A"
+primaryColor = "#6CCEFF"
+backgroundColor = "#080F25"
+secondaryBackgroundColor = "#182B4B"
 textColor = "#F0F6FC"
-borderColor = "#24384E"
-baseRadius = "0.7rem"
+borderColor = "#435675"
+baseRadius = "1rem"
 showWidgetBorder = true
 
 [theme.sidebar]

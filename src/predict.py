@@ -6,13 +6,13 @@ import pandas as pd
 from src.feature_engineering import DAY, MODEL, daily_features
 
 
-def predict_next_day(history, city="Kolkata", as_of=None, model_path=MODEL):
+def predict_next_day(history, city="Kolkata", as_of=None, model_path=MODEL, model=None):
     """Forecast from cleaned observations up to an explicit date or latest city day."""
     bundle = joblib.load(model_path)
-    return predict_from_bundle(history, bundle, city, as_of)
+    return predict_from_bundle(history, bundle, city, as_of, model)
 
 
-def predict_from_bundle(history, bundle, city="Kolkata", as_of=None):
+def predict_from_bundle(history, bundle, city="Kolkata", as_of=None, model=None):
     """Apply an already loaded pipeline with the same point-in-time checks."""
     meta = bundle["metadata"]
     if city not in meta["supported_cities"]:
@@ -29,7 +29,11 @@ def predict_from_bundle(history, bundle, city="Kolkata", as_of=None):
         raise ValueError("Current AQI is required")
     if list(x.columns) != meta["features"]:
         raise ValueError("Feature schema differs from the trained model")
-    value = bundle["pipeline"].predict(x)[0]
+    if model is None:
+        model = meta["selected"]
+    if model not in bundle["models"]:
+        raise ValueError(f"Unsupported model: {model}")
+    value = bundle["models"][model].predict(x)[0]
     return {"city": city, "origin": day.date().isoformat(),
             "target_date": (day + DAY).date().isoformat(),
-            "predicted_aqi": float(value), "model": meta["selected"]}
+            "predicted_aqi": float(value), "model": model}

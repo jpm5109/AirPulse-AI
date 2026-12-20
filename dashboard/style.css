@@ -1,0 +1,67 @@
+/* Frosted surfaces over a fixed sky. The base colors also work without blur. */
+.stApp {
+  background:
+    radial-gradient(ellipse at 88% 2%, #493b89 0%, transparent 44%),
+    radial-gradient(ellipse at 24% 0%, #065369 0%, transparent 47%),
+    radial-gradient(ellipse at 72% 100%, #142f62, transparent 52%),
+    #080f25;
+  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+[data-testid="stHeader"] {background: transparent}
+[data-testid="stMainBlockContainer"] {padding: 3.4rem 3rem 2rem; max-width: 1500px}
+[data-testid="stSidebar"] {
+  background: rgba(7, 15, 37, .68);
+  backdrop-filter: blur(28px);
+  border-right: 1px solid #ffffff24;
+}
+[data-testid="stSidebarUserContent"] {padding-top: 0}
+[data-testid="stSidebar"] [role="radiogroup"] {gap: .32rem}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  width: 100% !important; max-width: none !important;
+  padding: .72rem .9rem; border-radius: 2rem; margin: 0;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background: #ffffff10}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: linear-gradient(120deg,#358cec70,#85d6ff26);
+  box-shadow: inset 0 1px 1px #ffffff55, inset 0 0 0 1px #95caff42;
+}
+[data-testid="stSidebar"] label:has(input:checked) p {color: white; font-weight: 600}
+[data-testid="stSidebar"] label:has(input:focus-visible) {outline: 2px solid #9cecff}
+[data-testid="stSidebar"] [role="radiogroup"] label>div>div:first-child {display: none}
+[data-testid="stSidebar"] [role="radiogroup"] p {font-size: .96rem; color: #d8e6fa}
+[data-testid="stSidebar"] [role="radiogroup"] span {margin-right: .45rem}
+[class*="st-key-glass-"], [data-testid="stMetric"], .forecast {
+  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), #0c193a70;
+  border: 1px solid #e8f4ff30 !important;
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 1px #ffffff26, 0 10px 25px #030c221f;
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+}
+[data-testid="stMetric"], .forecast {
+  padding: 1.15rem 1.35rem;
+  background: linear-gradient(120deg, #c2eaff26, #ffffff0a);
+}
+[data-testid="stMetricValue"] {letter-spacing: -.04em; font-weight: 650}
+[data-testid="stMetricValue"]>div {font-size: clamp(1.4rem, 2.4vw, 2.4rem)}
+[data-testid="stMetricLabel"] p, [data-testid="stCaptionContainer"] p {color: #cfdef2}
+h1 {font-size: clamp(2rem, 3.3vw, 3.1rem) !important; letter-spacing: -.045em; padding: .1rem 0 .35rem !important}
+h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important}
+.brand {font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; display: flex; gap: 8px; align-items: center; margin-bottom: 1.6rem}
+.kicker {color: #a7edff; letter-spacing: .16em; font-weight: 700; font-size: .72rem}
+.sub {color: #d1e4fb; line-height: 1.5; margin-bottom: .6rem}
+.legend {display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; font-size: .85rem}
+.legend div {display: flex; align-items: center; color: #dbe9ff; gap: .4rem}
+.legend i {height: .58rem; width: .58rem; border-radius: 50%; flex-shrink: 0}
+.legend b {margin-left: auto; color: white}
+@media (max-width: 900px) {
+  [data-testid="stMainBlockContainer"] {padding: 4rem 1rem 1rem}
+  [data-testid="stSidebar"] {background: #09152df5}
+  .legend {grid-template-columns: 1fr}
+}
+@media (prefers-reduced-transparency: reduce) {
+  [class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebar"] {
+    background: #122340; backdrop-filter: none;
+  }
+}

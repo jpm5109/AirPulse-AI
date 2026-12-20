@@ -83,7 +83,7 @@ def quality_summary(frame):
 
 
 def observed_pairs(clean):
-    """Audit persistence eligibility by target date without adding labels to features."""
+    """Audit next-day eligibility by target date without adding labels to features."""
     prior = clean.groupby("City")[["Date", "AQI"]].shift()
     adjacent = (clean.Date - prior.Date).eq(pd.Timedelta(days=1))
     eligible = adjacent & prior.AQI.notna() & clean.AQI.notna()

@@ -61,12 +61,16 @@ def test_target_dates_and_training_only_preprocessing(history):
     assert (folds.train_end < folds.check_start).all()
     assert pd.to_datetime(folds.check_end).max() < VALIDATION
     bundle = joblib.load(MODEL)
-    np.testing.assert_allclose(bundle["pipeline"][0].statistics_, x.loc[masks["train"]].median())
+    assert set(bundle["models"]) == {"Linear Regression", "Random Forest"}
+    for model in bundle["models"].values():
+        np.testing.assert_allclose(model.medians, x.loc[masks["train"]].median())
     scores = pd.read_csv(REPORTS / "comparison.csv")
     assert scores.query("period == 'validation'").set_index("model").MAE.idxmin() == bundle["metadata"]["selected"]
     preds = pd.read_csv(REPORTS / "test_predictions.csv", index_col=0, parse_dates=True)
-    np.testing.assert_allclose(bundle["pipeline"].predict(x.loc[masks["test"]]),
-                               preds[bundle["metadata"]["selected"]])
+    for name, model in bundle["models"].items():
+        np.testing.assert_allclose(model.predict(x.loc[masks["test"]]), preds[name])
+        with pytest.raises(ValueError, match="order"):
+            model.predict(x.iloc[:, ::-1])
     for row in scores.query("period == 'test'").itertuples():
         err = preds.actual - preds[row.model]
         assert row.MAE == pytest.approx(err.abs().mean())
@@ -74,10 +78,12 @@ def test_target_dates_and_training_only_preprocessing(history):
         assert row.R2 == pytest.approx(1 - (err**2).sum()/((preds.actual-preds.actual.mean())**2).sum())
 
 
-def test_dashboard_replay(history):
+@pytest.mark.parametrize("name", ["Linear Regression", "Random Forest"])
+def test_dashboard_replay(history, name):
     day = TEST - DAY
-    full = predict_next_day(history, as_of=day)
-    assert full == predict_next_day(history[history.Date <= day])
+    full = predict_next_day(history, as_of=day, model=name)
+    assert full["model"] == name
+    assert full == predict_next_day(history[history.Date <= day], model=name)
     row = pd.read_csv(REPORTS / "test_predictions.csv").iloc[0]
     assert full["target_date"] == row.target_date
     assert full["predicted_aqi"] == pytest.approx(row[full["model"]])
@@ -87,3 +93,27 @@ def test_dashboard_replay(history):
         predict_next_day(history, as_of=VALIDATION)
     with pytest.raises(ValueError, match="Current AQI"):
         predict_next_day(history.assign(AQI=np.nan))
+
+
+def test_linear_fit_recovers_known_slope_and_intercept():
+    from src.models import LinearRegression
+
+    x = np.arange(10).reshape(-1, 1)
+    model = LinearRegression().fit(x, 3 * x[:, 0] + 7)
+    np.testing.assert_allclose(model.weights, [3])
+    assert model.intercept == pytest.approx(7)
+
+
+def test_tree_split_and_random_forest_reproducibility():
+    from src.models import RandomForest, grow_tree, tree_prediction
+
+    x = np.arange(40).reshape(-1, 1)
+    y = np.where(x[:, 0] < 20, 1, 9)
+    tree = grow_tree(x, y, 1, np.random.default_rng(42))
+    np.testing.assert_array_equal([tree_prediction(tree, row) for row in x], y)
+    forest = RandomForest(trees=10).fit(x, y)
+    estimates = forest.predict(x)
+    assert estimates[0] < estimates[-1]
+    np.testing.assert_array_equal(estimates, RandomForest(trees=10).fit(x, y).predict(x))
+    for row, estimate in zip(x, estimates):
+        assert estimate == pytest.approx(np.mean([tree_prediction(t, row) for t in forest.forest]))
