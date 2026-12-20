@@ -1,12 +1,17 @@
 # AirPulse AI
 
-Explore historical air quality across 26 Indian cities and replay next-day AQI forecasts for Kolkata. AirPulse AI combines an interactive Streamlit dashboard with a reproducible Python pipeline for data quality checks, statistical analysis and model evaluation.
+Explore historical air quality across **26 Indian cities** and replay **next-day AQI forecasts for Kolkata**. The Streamlit dashboard lets you compare cities on the same dates, explore seasonal patterns and see how two models performed against recorded observations.
 
 Built by **Jeet Prosad Mandal** and **Ashif Anowar**.
 
-[Quick start](#quick-start) · [Forecast results](#methodology-and-results) · [Dashboard and API](#dashboard-and-prediction-api) · [Notebooks](notebooks)
+[Quick start](#quick-start) · [Dashboard tour](#dashboard-tour) · [Forecast results](#methodology-and-results) · [Python API](#dashboard-and-prediction-api) · [Notebooks](notebooks)
 
-![AirPulse AI dashboard showing historical AQI, category distribution and monitoring coverage across India](docs/dashboard.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/overview-day.png">
+  <img src="docs/overview-night.png" alt="AirPulse AI overview with monthly AQI trends and the distribution of AQI categories across 26 Indian cities">
+</picture>
+
+View the full dashboard preview in [Day mode](docs/overview-day.png) or [Night mode](docs/overview-night.png).
 
 ## Quick start
 
@@ -21,9 +26,28 @@ uv pip install -r requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). Click or drag the glass switch in the upper right to change between **Day** and **Night**. You can also focus it with Tab and use Space or the arrow keys. Night is the default. Your browser remembers the choice when local storage is available. On desktop, the closest card or navigation panel lifts slightly as you move the mouse. The dashboard respects your device’s reduced-motion setting.
+Open [localhost:8501](http://localhost:8501). The app runs locally without an API key. The archive ends on **1 July 2020**, so all forecasts are historical replays.
 
-In **AQI Forecast**, choose Kolkata and 29 February 2020 to replay the next day’s forecast. The archive ends on 1 July 2020.
+## Dashboard tour
+
+Use the floating sidebar to switch between six views. For a first comparison, open **City Comparison** with its default settings. Kolkata, Delhi and Mumbai all reported AQI on the same 365 days in 2019.
+
+| View | What to explore |
+| --- | --- |
+| Overview | Check monthly AQI trends, category shares and gaps in city coverage. |
+| Air Quality Analytics | Pick a city, period and pollutant to compare monthly and seasonal averages. |
+| City Comparison | Compare up to six cities on shared observation dates and download the matched readings. |
+| Statistical Insights | Examine Kolkata’s winter and monsoon AQI difference and its 95% confidence interval. |
+| AQI Forecast | Choose a historical date in Kolkata and switch models to compare next-day forecasts. |
+| Model Performance | Compare validation and test errors, inspect residuals and explore feature importance. |
+
+Click or drag the **Day / Night** switch, or focus it with Tab and use Space or the arrow keys. The app starts in Night mode and remembers your preference when browser storage is available. The glass panels lift as the pointer approaches and stay still when reduced motion is enabled.
+
+### Replay a forecast
+
+In **AQI Forecast**, select **Kolkata** and **29 February 2020**. Linear Regression predicts **174.31** for 1 March. Switch to Random Forest to see **178.64**. The [recorded AQI](reports/phase3/test_predictions.csv) was **196**.
+
+![Kolkata forecast for 1 March 2020 showing the previous 30 days of readings and a Linear Regression prediction of 174.31 AQI](docs/kolkata-forecast.png)
 
 ## Forecasting question
 
@@ -101,11 +125,7 @@ MAE and RMSE are in AQI points. **Linear Regression** won validation and remains
 
 ## Dashboard and prediction API
 
-```bash
-python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
-```
-
-Open [localhost:8501](http://127.0.0.1:8501) on the host. Start with **Overview**, choose a pollutant in **Air Quality Analytics**, then export matched dates in **City Comparison**. Explore seasonal uncertainty in **Statistical Insights**. **AQI Forecast** replays origins from 29 February through 30 June 2020 and requires eight consecutive AQI observations. **Model Performance** switches between validation and test results. No paid service or API key is needed.
+To reproduce the [dashboard example](#replay-a-forecast) in Python, run the following from the repository root. Choose an end-of-day date from 29 February through 30 June 2020. The replay needs measured AQI on that date and the seven preceding days.
 
 ```python
 import pandas as pd
@@ -117,7 +137,7 @@ for name in ["Linear Regression", "Random Forest"]:
     print(predict_next_day(history, city="Kolkata", as_of="2020-02-29", model=name))
 ```
 
-For 1 March, linear regression forecasts 174.31 and the forest forecasts 178.64. The recorded AQI was 196. The function discards later records. Use trusted Joblib files only. The dashboard checks the historical snapshot, saved model and displayed forecast reports against the training record. Rebuild them together after a change. These checks detect file mismatches and assume a trusted source.
+The function discards records after the selected date. Use trusted Joblib files only. The dashboard checks the historical snapshot, saved model and displayed forecast reports against the training record. Rebuild them together after a change. These checks detect file mismatches and assume a trusted source.
 
 ## Repository structure
 
@@ -128,6 +148,7 @@ For 1 March, linear regression forecasts 174.31 and the forest forecasts 178.64.
 | src | Preprocessing, feature construction, training, evaluation and prediction |
 | models | Both fitted pipelines in one Joblib bundle and a JSON training record |
 | dashboard, .streamlit | Application, Plotly charts and theme |
+| docs | Day and Night dashboard previews and a Kolkata forecast replay |
 | reports | Data quality tables, figures, statistical summaries and model evaluations |
 | tests | Data integrity, statistics, time alignment, forecasts, application and release checks |
 
