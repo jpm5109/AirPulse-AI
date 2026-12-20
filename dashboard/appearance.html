@@ -62,6 +62,49 @@
       setMode(e.key === "ArrowLeft" ? "day" : "night");
     }
   };
+  // One listener set per dashboard, including after Streamlit reruns.
+  window.airpulseHover?.abort();
+  const hover = new AbortController();
+  window.airpulseHover = hover;
+  const options = {passive: true, signal: hover.signal};
+  const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const tiles = '[class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebarContent"]';
+  let active, frame;
+  function reset() {
+    cancelAnimationFrame(frame);
+    active?.removeAttribute("data-glass-near");
+    active = null;
+  }
+  function nearest(x, y) {
+    let distance = 36; // Start lifting before the pointer reaches the glass.
+    let next = null;
+    for (const tile of document.querySelectorAll(tiles)) {
+      const r = tile.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || r.right <= 0) continue;
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const gap = Math.hypot(dx, dy);
+      if (gap < distance) {
+        next = tile;
+        distance = gap;
+      }
+    }
+    if (next === active) return;
+    active?.removeAttribute("data-glass-near");
+    active = next;
+    active?.setAttribute("data-glass-near", "");
+  }
+  document.addEventListener("pointermove", e => {
+    if (!motion.matches || e.pointerType !== "mouse" || e.buttons) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => nearest(e.clientX, e.clientY));
+  }, options);
+  document.addEventListener("pointerleave", reset, options);
+  document.addEventListener("scroll", reset, {...options, capture: true});
+  window.addEventListener("blur", reset, options);
+  motion.addEventListener("change", reset, options);
+  hover.signal.addEventListener("abort", reset);
+
   // Distort only the light passing through the lens, not the labels.
   if (!button.querySelector("svg")) {
     function svg(parent, name, attributes) {

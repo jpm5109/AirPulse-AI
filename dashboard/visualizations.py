@@ -25,7 +25,7 @@ def layout(fig, height=300, ylabel=None):
     fig.update_layout(
         template="plotly_dark", height=height, margin=dict(l=4, r=12, t=12, b=4),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="system-ui, sans-serif", size=12, color="#D5E4FC"),
+        font=dict(family="AirPulse Inter, system-ui, sans-serif", size=12, color="#D5E4FC"),
         hoverlabel=dict(bgcolor="#142940", font_color="white"),
         legend=dict(orientation="h", y=1.03, x=0, yanchor="bottom"),
         colorway=COLORS, bargap=.28,

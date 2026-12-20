@@ -1,12 +1,22 @@
+/* Bundled variable font keeps type and number spacing consistent offline. */
+@font-face {
+  font-family: "AirPulse Inter";
+  src: url("./app/static/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 /* The ridge stays fixed behind the dashboard as readings scroll past. */
 :root {
+  --ui: "AirPulse Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ease: cubic-bezier(.22,.8,.28,1);
+  --float: cubic-bezier(.22,1.12,.34,1);
   --sky: #08152b;
   --ink: #f6faff;
   --detail: #dceaff;
   --accent: #9cecff;
   --edge: #ebf6ff40;
-  --panel: rgba(8,24,48,.64);
-  --rail: rgba(7,19,39,.54);
+  --panel: rgba(8,24,48,.54);
+  --rail: rgba(7,19,39,.46);
   --glint: #f2fbff48;
   --wash: linear-gradient(100deg, #07182bb3 8%, #111b4266 60%, #181f4730);
 }
@@ -16,8 +26,8 @@
   --detail: #254253;
   --accent: #005e69;
   --edge: #ffffff94;
-  --panel: rgba(248,253,255,.74);
-  --rail: rgba(233,245,247,.66);
+  --panel: rgba(248,253,255,.64);
+  --rail: rgba(233,245,247,.55);
   --glint: #ffffffee;
   --wash: linear-gradient(110deg, #e0f3ffe0 5%, #e1edf66b 54%, #ffffff12);
 }
@@ -25,7 +35,8 @@
   isolation: isolate;
   background: var(--sky);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
 }
 .stApp::before, .stApp::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
@@ -51,7 +62,7 @@
   box-shadow: inset 0 1px 1px #ffffff4d, inset 0 -2px 5px #07193724, 0 6px 20px #0919361c;
   -webkit-backdrop-filter: blur(5px) saturate(145%);
   backdrop-filter: blur(5px) saturate(145%);
-  color: white; font: 600 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color: white; font: 560 14px/1 var(--ui);
   cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 #sky-switch[aria-checked="false"] {--slide: 0%; color: #102736; background: #ffffff48}
@@ -91,18 +102,35 @@
 #sky-switch.dragging .lens {transition: none}
 #sky-switch[aria-checked="false"] .lens {background-color: #ffffff8a}
 
+/* Keep Streamlit's native sidebar sizing, drag handle and collapse button.
+   Inset only the scrollable panel, so closing it leaves no empty margin. */
 [data-testid="stHeader"] {background: transparent}
 [data-testid="stMainBlockContainer"] {padding: 4rem 3rem 2rem; max-width: 1500px}
 [data-testid="stSidebar"] {
-  background: var(--rail);
-  backdrop-filter: blur(24px) saturate(135%);
-  border-right: 1px solid #ffffff24;
+  background: transparent; border: none; box-shadow: none;
 }
-[data-testid="stSidebarUserContent"] {padding-top: 0}
-[data-testid="stSidebar"] [role="radiogroup"] {gap: .32rem}
+[data-testid="stSidebarResizeHandle"] {opacity: 0; transition: opacity .2s ease}
+[data-testid="stSidebarResizeHandle"]:hover {opacity: 1}
+[data-testid="stSidebarContent"] {
+  padding: 0;
+  margin: 18px 0 18px 18px;
+  width: calc(100% - 18px);
+  height: calc(100% - 36px);
+  max-height: calc(100% - 36px);
+  border-radius: 30px;
+  background: linear-gradient(150deg,#d7ecff16,transparent 48%), var(--rail);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px 1px var(--glint), 0 12px 32px #03122629;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  scrollbar-width: thin;
+}
+[data-testid="stSidebarHeader"] {padding: 10px 16px 0; min-height: 40px}
+[data-testid="stSidebarUserContent"] {padding: 0 18px 28px}
+[data-testid="stSidebar"] [role="radiogroup"] {gap: 6px; align-items: stretch; width: 100%}
 [data-testid="stSidebar"] [role="radiogroup"] label {
   width: 100% !important; max-width: none !important;
-  padding: .72rem .9rem; border-radius: 2rem; margin: 0;
+  padding: 12px 14px; border-radius: 18px; margin: 0;
 }
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {background: #ffffff10}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
@@ -112,28 +140,36 @@
 [data-testid="stSidebar"] label:has(input:checked) p {color: var(--ink); font-weight: 600}
 [data-testid="stSidebar"] label:has(input:focus-visible) {outline: 2px solid #9cecff}
 [data-testid="stSidebar"] [role="radiogroup"] label>div>div:first-child {display: none}
-[data-testid="stSidebar"] [role="radiogroup"] p {font-size: .96rem; color: var(--detail)}
-[data-testid="stSidebar"] [role="radiogroup"] span {margin-right: .45rem}
+[data-testid="stSidebar"] [role="radiogroup"] p {font-size: 14px; font-weight: 500; display: flex; align-items: center; line-height: 1.45; color: var(--detail)}
+[data-testid="stSidebar"] [role="radiogroup"] span {margin-right: 12px; color: var(--accent)}
 [class*="st-key-glass-"], [data-testid="stMetric"], .forecast {
-  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), var(--panel);
+  background: linear-gradient(135deg, #e2f4ff12, #ffffff03), var(--panel);
   border: 1px solid var(--edge) !important;
   border-radius: 24px !important;
-  box-shadow: inset 0 1px 1px var(--glint), 0 10px 25px #030c221f;
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 1px 1px var(--glint), 0 10px 28px #030c2224;
+  -webkit-backdrop-filter: blur(15px) saturate(140%);
+  backdrop-filter: blur(15px) saturate(140%);
 }
 [data-testid="stMetric"], .forecast {
   padding: 1.15rem 1.35rem;
-  background: linear-gradient(120deg, #c2eaff26, #ffffff0a), color-mix(in srgb, var(--panel) 72%, transparent);
+  background: linear-gradient(120deg, #c2eaff20, #ffffff06), color-mix(in srgb, var(--panel) 72%, transparent);
 }
-[data-testid="stMetricValue"] {letter-spacing: -.04em; font-weight: 650}
-[data-testid="stMetricValue"]>div {font-size: clamp(1.4rem, 2.4vw, 2.4rem)}
-[data-testid="stMetricLabel"] p, [data-testid="stCaptionContainer"] p {color: var(--detail)}
-h1 {font-size: clamp(2rem, 3.3vw, 3.1rem) !important; letter-spacing: -.045em; padding: .1rem 0 .35rem !important}
-h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important}
-.brand {font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; display: flex; gap: 8px; align-items: center; margin-bottom: 1.6rem}
-.kicker {color: var(--accent); letter-spacing: .16em; font-weight: 700; font-size: .72rem}
-.sub {color: var(--detail); line-height: 1.5; margin-bottom: clamp(24px, 5vh, 64px); max-width: 680px}
+/* Use tabular digits for values. Leave the material icon font intact. */
+.stApp :is(h1,h2,h3,p,label,input,textarea,button,[data-testid="stMetricValue"] > div),
+[data-baseweb="select"], [data-baseweb="popover"] {font-family: var(--ui)}
+.stApp :is([data-testid="stMetricValue"], .forecast, .legend b) {font-variant-numeric: tabular-nums}
+.stApp [data-testid="stMetricValue"] > div {
+  font-size: clamp(1.45rem, 2.45vw, 2.4rem); font-weight: 600; letter-spacing: -.04em;
+}
+.stApp [data-testid="stMetricLabel"] p {color: var(--detail); font-size: 13px; font-weight: 500}
+.stApp h1 {
+  font-size: clamp(2rem, 3.3vw, 3.15rem);
+  line-height: 1.1; font-weight: 630; letter-spacing: -.045em; padding: 0 0 6px;
+}
+.stApp h3 {font-size: 1.17rem; font-weight: 600; letter-spacing: -.025em; padding: 0}
+.brand {font-size: 1.45rem; font-weight: 670; letter-spacing: -.045em; display: flex; gap: 10px; align-items: center; margin: 0 10px 26px}
+.kicker {color: var(--accent); letter-spacing: .15em; font-weight: 650; font-size: 11px}
+.sub {color: var(--detail); line-height: 1.55; margin-bottom: clamp(24px, 5vh, 64px); max-width: 730px}
 .legend {display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; font-size: .85rem}
 .legend div {display: flex; align-items: center; color: var(--detail); gap: .4rem}
 .legend i {height: .58rem; width: .58rem; border-radius: 50%; flex-shrink: 0}
@@ -141,12 +177,12 @@ h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important
 /* Native headings and controls inherit the chosen scene's contrast. */
 .stApp :is(h1,h2,h3,.brand,[data-testid="stMetricValue"],[data-testid="stMarkdownContainer"]) {color: var(--ink)}
 .stApp [data-testid="stCaptionContainer"] {opacity: 1}
-.stApp [data-testid="stCaptionContainer"] p {color: var(--detail)}
+.stApp [data-testid="stCaptionContainer"] p {color: var(--detail); font-size: 13px; line-height: 1.52}
 .stApp .kicker {padding-top: 5px}
 .stApp .brand span, .stApp a {color: var(--accent) !important}
 .stApp h1 {max-width: calc(100% - 224px)}
 .stApp .sub {color: var(--detail)}
-[data-testid="stSidebar"] hr {border-color: var(--edge)}
+[data-testid="stSidebar"] hr {border-color: var(--edge); margin: 6px 0}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background-color: var(--rail)}
 
 /* Daylight overrides for the dark native Streamlit and Plotly palettes. */
@@ -173,13 +209,46 @@ h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important
 :root[data-airpulse="day"] .js-plotly-plot .ygrid {stroke: #17344524 !important}
 :root[data-airpulse="day"] .js-plotly-plot :is(.scatterlayer,.barlayer,.legend .layers) {filter: brightness(.66) saturate(145%)}
 :root[data-airpulse="day"] .js-plotly-plot .pielayer path.surface {stroke: #f1faff !important}
+/* Raise one surface at a time. Translate without changing layout, scaling
+   chart coordinates or placing an overlay in front of native controls. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebarContent"]) {
+    transition: translate .36s var(--float), box-shadow .36s var(--ease),
+                border-color .3s var(--ease), background-color .4s var(--ease);
+  }
+  [data-testid="stSidebar"] [role="radiogroup"] label, #sky-switch,
+  .stDownloadButton button, .stButton button, [data-baseweb="select"] > div,
+  [data-baseweb="input"], [data-testid="stMain"] [data-testid="stRadioOption"] {
+    transition: translate .26s var(--float), box-shadow .28s var(--ease),
+                background-color .26s var(--ease), color .25s, border-color .25s;
+  }
+  .stApp :is(h1,h3,.sub,.kicker,p,.legend b,[data-testid="stMetricValue"]) {transition: color .3s ease}
+  @starting-style {
+    [class*="st-key-glass-"], [data-testid="stMetric"], .forecast {translate: 0 6px}
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stApp [data-glass-near] {
+    translate: 0 -4px;
+    border-color: color-mix(in srgb, var(--edge), white 46%) !important;
+    box-shadow: inset 0 1px 1px #ffffff99, inset 0 0 24px #dffaff0d,
+                0 16px 34px #03172f33, 0 4px 10px #081e321a;
+  }
+  .stApp [data-testid="stSidebarContent"][data-glass-near] {translate: 0 -2px}
+  [data-testid="stSidebar"] [role="radiogroup"] label:hover {translate: 3px 0; background-color: #b6e5ff24}
+  :is(.stDownloadButton button, .stButton button, #sky-switch):hover {
+    translate: 0 -2px; box-shadow: inset 0 1px 1px #fff9, 0 8px 22px #041b3a33;
+  }
+  [data-baseweb="select"] > div:hover, [data-baseweb="input"]:hover {box-shadow: 0 0 0 2px var(--edge)}
+  [data-testid="stMain"] [data-testid="stRadioOption"]:hover {translate: 0 -1px}
+}
 @media (max-width: 1080px) {
   [data-testid="stMainBlockContainer"] {padding-inline: 1.5rem}
   .stApp h1 {max-width: 100%; padding-top: 1.2rem !important}
 }
 @media (max-width: 900px) {
   [data-testid="stMainBlockContainer"] {padding: 4rem 1rem 1rem}
-  [data-testid="stSidebar"] {background: color-mix(in srgb,var(--sky) 85%,var(--rail))}
+  [data-testid="stSidebarContent"] {margin: 10px; height: calc(100% - 20px); max-height: calc(100% - 20px); width: calc(100% - 20px); background: color-mix(in srgb,var(--sky) 85%,var(--rail))}
   .legend {grid-template-columns: 1fr}
 }
 @media (max-width: 640px) {
@@ -191,10 +260,10 @@ h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important
   .sub {margin-bottom: 16px}
 }
 @media (prefers-reduced-motion: reduce) {
-  .stApp::after, #sky-switch .lens {transition: none}
+  .stApp::after, #sky-switch .lens, [data-testid="stSidebarResizeHandle"] {transition: none}
 }
 @media (prefers-reduced-transparency: reduce) {
-  [class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebar"] {
-    background: var(--sky); backdrop-filter: none;
+  [class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebarContent"] {
+    background: var(--sky); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
