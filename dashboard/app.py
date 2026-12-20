@@ -23,7 +23,7 @@ from src.preprocessing import POLLUTANTS
 PHASE2 = ROOT / "reports/phase2"
 SEASONS = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 SOURCE = "https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india"
-st.set_page_config(page_title="AirPulse AI · India", page_icon="🌬️", layout="wide")
+st.set_page_config(page_title="AirPulse AI", page_icon="🌬️", layout="wide")
 st.html(ROOT / "dashboard/style.css")
 
 
