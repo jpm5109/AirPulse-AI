@@ -312,6 +312,7 @@ def main():
         page = st.radio("Navigation", pages, label_visibility="collapsed",
                         format_func=lambda p: f":material/{icons[pages.index(p)]}:  {p}")
         st.divider()
+        st.toggle("Dark mode", value=True, key="dark_mode")
         st.caption("HISTORICAL ARCHIVE")
         st.markdown("**India · 2015 – July 2020**")
         st.caption("Coverage varies by city. The archive includes missing readings and extreme values. No live monitoring.")

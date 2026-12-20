@@ -1,0 +1,72 @@
+/* Liquid Glass. Override the shared theme only for the current viewer. */
+:root {
+  --canvas: #080f25;
+  --surface: #172949;
+  --ink: #f6f9ff;
+  --muted: #bdd0e9;
+  --secondary: #d3e3fb;
+  --accent: #77ddff;
+  --hover: #226cc6;
+  --pressed: #a7edff;
+  --neutral: #263d62;
+  --glass: rgba(7, 15, 37, .75);
+  --line: #e8f4ff30;
+  --shadow: inset 0 1px 1px #ffffff26, 0 10px 25px #030c221f;
+  --ring: 0 0 0 3px #70cdff50;
+}
+.stApp {
+  background:
+    radial-gradient(ellipse at 88% 2%, #493b89, transparent 44%),
+    radial-gradient(ellipse at 24% 0%, #065369, transparent 47%),
+    radial-gradient(ellipse at 72% 100%, #142f62, transparent 52%),
+    var(--canvas);
+  background-attachment: fixed;
+}
+[class*="st-key-glass-"], [data-testid="stMetric"], .forecast {
+  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), #0c193a70;
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+  border-radius: 22px !important;
+}
+[data-testid="stMetric"], .forecast {
+  background: linear-gradient(120deg, #c2eaff26, #ffffff0a);
+}
+[data-testid="stSidebar"] {border-right-color: var(--line)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: linear-gradient(120deg,#358cec70,#85d6ff26);
+  box-shadow: inset 0 1px 1px #ffffff55, inset 0 0 0 1px #95caff42;
+}
+.stApp :is(.brand, [data-testid="stMarkdownContainer"], [data-testid="stToggle"] label p),
+[data-testid="stSidebar"] button, [data-testid="stHeader"] button {color: var(--ink)}
+.stApp a {color: var(--accent)}
+.stApp hr {border-color: var(--line)}
+.stApp [role="radiogroup"] label:has(input:focus-visible) {outline-color: var(--accent)}
+[data-testid="stMain"] [role="radiogroup"] {background: #08152b66}
+[data-testid="stMain"] label:has(input[type="radio"]:checked) {background: #356399}
+.stDownloadButton > button:enabled:hover, .stButton > button:enabled:hover {background: var(--hover)}
+.stApp [data-testid="stAlert"] [role="alert"] {color: var(--ink)}
+
+/* Native widgets and the canvas table use Streamlit's fixed light palette.
+   Adapt these neutral surfaces only, keeping chart and AQI colors untouched. */
+:is([data-testid="stDataFrame"], [data-testid="stSelectbox"], [data-testid="stMultiSelect"],
+    [data-testid="stDateInput"], [data-testid="stTextInput"], [data-baseweb="popover"]) {
+  filter: invert(1) hue-rotate(180deg) contrast(.86);
+}
+:is([data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stDateInput"],
+    [data-testid="stTextInput"]) [data-testid="stWidgetLabel"] p {color: #253955}
+:is([data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div) {
+  background: #fafafa;
+}
+[data-testid="stPlotlyChart"] .ygrid {stroke: #ffffff25 !important}
+.js-plotly-plot .scatterlayer .trace:not(:only-child),
+.js-plotly-plot .legend .traces .layers {filter: none}
+.js-plotly-plot .scatterlayer .trace:only-child .js-fill {fill: #58d6fc26 !important}
+@media (max-width: 760px) {
+  [data-testid="stSidebar"] {background: #09152df5}
+}
+@media (prefers-reduced-transparency: reduce) {
+  [class*="st-key-glass-"], [data-testid="stMetric"], .forecast {background: var(--surface)}
+}
+[data-testid="stSidebar"] button[aria-controls="stSidebar"] span,
+[data-testid="stExpandSidebarButton"] span {color: var(--secondary)}
+[data-testid="stCaptionContainer"] {opacity: 1}
