@@ -1,179 +1,67 @@
-/* Design tokens. Match native canvas and dataframe colors in config.toml. */
-:root {
-  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-             "Inter", "Segoe UI", Roboto, sans-serif;
-  --canvas: #f5f5f7;
-  --surface: #fff;
-  --ink: #1d1d1f;
-  --muted: #86868b;
-  --secondary: #56565d;
-  --accent: #0071e3;
-  --hover: #0077ed;
-  --pressed: #005bb5;
-  --neutral: #e8e8ed;
-  --glass: rgba(255,255,255,.72);
-  --line: rgba(0,0,0,.06);
-  --shadow: 0 2px 12px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.02);
-  --ring: 0 0 0 3px rgba(0,113,227,.22);
+/* Frosted surfaces over a fixed sky. The base colors also work without blur. */
+.stApp {
+  background:
+    radial-gradient(ellipse at 88% 2%, #493b89 0%, transparent 44%),
+    radial-gradient(ellipse at 24% 0%, #065369 0%, transparent 47%),
+    radial-gradient(ellipse at 72% 100%, #142f62, transparent 52%),
+    #080f25;
+  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
-
-/* Typography. Leave icon fonts and mathematical notation intact. */
-.stApp, .stApp :is(p, label, button, input, textarea, h1, h2, h3),
-[data-baseweb="popover"] {font-family: var(--ap-font)}
-.stApp {background: var(--canvas); color: var(--ink); font-size: 16px; line-height: 1.5}
-.stApp :is(h1,h2,h3) {color: var(--ink); font-weight: 600; letter-spacing: -.015em}
-.stApp h1 {font-size: clamp(30px, 3vw, 42px); letter-spacing: -.025em; padding: 0}
-.stApp h3 {font-size: 20px; padding: 0}
-.kicker, [data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p {
-  color: var(--muted); font-size: 13px; line-height: 1.5;
+[data-testid="stHeader"] {background: transparent}
+[data-testid="stMainBlockContainer"] {padding: 3.4rem 3rem 2rem; max-width: 1500px}
+[data-testid="stSidebar"] {
+  background: rgba(7, 15, 37, .68);
+  backdrop-filter: blur(28px);
+  border-right: 1px solid #ffffff24;
 }
-.kicker {font-weight: 600; letter-spacing: .08em; font-size: 12px}
-.sub {color: var(--secondary); margin-bottom: 8px; line-height: 1.5}
-
-/* Layout. The first Markdown element only holds our stylesheet. */
-[data-testid="stMainBlockContainer"] {
-  max-width: 1440px;
-  padding: 72px clamp(24px, 4vw, 64px) 64px;
-}
-[data-testid="stElementContainer"]:has([data-testid="stMarkdown"] style:only-child) {display: none}
-
-/* Sidebar and top bar. Keep Streamlit's built-in collapse controls. */
-[data-testid="stSidebar"], [data-testid="stHeader"] {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-[data-testid="stSidebar"] {border-right: 1px solid rgba(0,0,0,.08)}
-[data-testid="stSidebarUserContent"] {padding: 0 24px 32px}
-.brand {display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 24px;
-        letter-spacing: -.025em; margin-bottom: 24px}
-.brand span {color: var(--accent) !important}
-[data-testid="stSidebar"] [role="radiogroup"] {gap: 4px; width: 100%; align-items: stretch}
-[data-testid="stSidebar"] [data-testid="stRadioOption"] > div {width: 100%}
-[data-testid="stSidebar"] [data-testid="stRadioOption"] p {display: flex; align-items: center}
+[data-testid="stSidebarUserContent"] {padding-top: 0}
+[data-testid="stSidebar"] [role="radiogroup"] {gap: .32rem}
 [data-testid="stSidebar"] [role="radiogroup"] label {
-  width: 100% !important; max-width: none !important; padding: 12px; border-radius: 12px;
-  margin: 0; transition: background-color .2s;
+  width: 100% !important; max-width: none !important;
+  padding: .72rem .9rem; border-radius: 2rem; margin: 0;
 }
-[data-testid="stSidebar"] [role="radiogroup"] label:hover {background: var(--canvas)}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background: #0071e314}
-[data-testid="stSidebar"] [role="radiogroup"] p {font-size: 15px; color: var(--ink)}
-[data-testid="stSidebar"] [role="radiogroup"] span {color: var(--accent); margin-right: 8px}
-[data-testid="stSidebar"] label:has(input:checked) p {color: var(--pressed); font-weight: 600}
-[data-testid="stSidebar"] hr {margin: 8px 0}
-
-/* Cards and metrics. The glass- prefix is the app's existing container key. */
-[class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stExpander"] details {
-  background: var(--surface);
-  border: 1px solid var(--line) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--shadow);
-  padding: 24px;
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background: #ffffff10}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: linear-gradient(120deg,#358cec70,#85d6ff26);
+  box-shadow: inset 0 1px 1px #ffffff55, inset 0 0 0 1px #95caff42;
 }
-[data-testid="stMetric"] {padding: 16px 24px; font-family: var(--ap-font)}
-[data-testid="stMetricLabel"] p {
-  color: var(--muted); text-transform: uppercase; letter-spacing: .055em;
-  font-size: 12px; font-weight: 600;
+[data-testid="stSidebar"] label:has(input:checked) p {color: white; font-weight: 600}
+[data-testid="stSidebar"] label:has(input:focus-visible) {outline: 2px solid #9cecff}
+[data-testid="stSidebar"] [role="radiogroup"] label>div>div:first-child {display: none}
+[data-testid="stSidebar"] [role="radiogroup"] p {font-size: .96rem; color: #d8e6fa}
+[data-testid="stSidebar"] [role="radiogroup"] span {margin-right: .45rem}
+[class*="st-key-glass-"], [data-testid="stMetric"], .forecast {
+  background: linear-gradient(135deg, #e2f4ff16, #ffffff04), #0c193a70;
+  border: 1px solid #e8f4ff30 !important;
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 1px #ffffff26, 0 10px 25px #030c221f;
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
 }
-[data-testid="stMetricValue"] > div {
-  color: var(--ink); font-weight: 650; font-size: clamp(24px, 2.4vw, 36px);
-  letter-spacing: -.035em; font-variant-numeric: tabular-nums;
+[data-testid="stMetric"], .forecast {
+  padding: 1.15rem 1.35rem;
+  background: linear-gradient(120deg, #c2eaff26, #ffffff0a);
 }
-.forecast strong + strong {
-  /* Preserve the inline AQI severity border while keeping the label legible. */
-  color: var(--ink) !important; background: var(--canvas);
-}
-.legend {display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; font-size: 13px}
-.legend div {display: flex; align-items: center; color: var(--secondary); gap: 6px}
-.legend i {width: 9px; height: 9px; flex: none; border-radius: 50%}
-.legend b {margin-left: auto; color: var(--ink); font-weight: 600}
-
-/* Inputs. Focus belongs to the outer control so there is a single blue ring. */
-:is([data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div) {
-  background: var(--surface); border: 1px solid rgba(0,0,0,.10); border-radius: 10px;
-  box-shadow: none;
-}
-:is([data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div):focus-within {
-  border-color: var(--accent); box-shadow: var(--ring);
-}
-[data-baseweb="base-input"], [data-baseweb="base-input"] input {background: transparent}
-[data-baseweb="tag"] {border-radius: 8px; background: #0071e312; color: var(--pressed)}
-/* Streamlit uses the native primaryColor for active tracks. */
-[data-testid="stSlider"] [role="slider"], [data-testid="stToggle"] [data-baseweb="checkbox"] input + div > div {
-  background: white; border-radius: 50%; box-shadow: 0 1px 5px #0003;
-}
-
-/* Buttons. Scope styles to action buttons so the native toolbar is unaffected. */
-:is(.stButton, .stDownloadButton) > button {
-  background: var(--neutral); border: 1px solid transparent; color: var(--ink);
-  border-radius: 999px; padding: 8px 20px; font-weight: 500;
-  transition: all .2s cubic-bezier(.25,.1,.25,1);
-}
-:is(.stButton, .stDownloadButton) > button[kind="primary"] {background: var(--accent); color: white}
-:is(.stButton, .stDownloadButton) > button:enabled:hover {
-  transform: translateY(-1px); box-shadow: 0 4px 12px #0001; background: #dedee4;
-}
-:is(.stButton, .stDownloadButton) > button[kind="primary"]:enabled:hover {background: var(--hover)}
-:is(.stButton, .stDownloadButton) > button[kind="primary"]:enabled:active {background: var(--pressed)}
-:is(.stButton, .stDownloadButton) > button:focus-visible {box-shadow: var(--ring)}
-
-/* Segmented tabs and the existing horizontal radio controls. */
-[data-baseweb="tab-list"], [data-testid="stMain"] [role="radiogroup"] {
-  display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap;
-  background: rgba(118,118,128,.12); padding: 4px; gap: 4px; border-radius: 14px;
-}
-[data-baseweb="tab"], [data-testid="stMain"] [role="radiogroup"] label {
-  margin: 0; padding: 6px 16px; border-radius: 10px; color: var(--ink);
-}
-[data-baseweb="tab"][aria-selected="true"], [data-testid="stMain"] label:has(input[type="radio"]:checked) {
-  background: var(--surface); box-shadow: 0 1px 4px #0002; font-weight: 600;
-}
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] {display: none}
-/* Visually suppress radio dots while retaining the real, focusable inputs. */
-[role="radiogroup"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {display: none}
-[role="radiogroup"] label:has(input:focus-visible) {outline: 2px solid var(--accent); outline-offset: 2px}
-
-/* Charts and tables. Restyle SVG text without touching data or hover logic. */
-[data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {border-radius: 12px}
-[data-testid="stDataFrame"] {overflow: hidden; border: 1px solid var(--line)}
-.js-plotly-plot :is(.xtick, .ytick, .g-xtitle, .g-ytitle, .legend, .annotation, .cbaxis) text {
-  fill: var(--secondary) !important; font-family: var(--ap-font) !important;
-}
-.js-plotly-plot .ygrid {stroke: #ebebef !important}
-.js-plotly-plot .pielayer path.surface {stroke: var(--surface) !important}
-.js-plotly-plot .scatterlayer .trace:only-child .js-line {stroke: var(--accent) !important}
-.js-plotly-plot .scatterlayer .trace:only-child .js-fill {fill: rgba(0,113,227,.09) !important}
-.js-plotly-plot .scatterlayer .trace:only-child .point {fill: var(--accent) !important}
-/* Preserve each series' hue in multi-city plots and their clickable legends. */
-.js-plotly-plot .scatterlayer .trace:not(:only-child),
-.js-plotly-plot .legend .traces .layers {filter: saturate(1.35) brightness(.76)}
-[data-testid="stExpander"] details {padding: 0}
-[data-testid="stExpander"] summary:hover {background: var(--canvas); border-radius: 16px}
-
-/* Alerts retain a text label and native icon in addition to the tinted surface. */
-[data-testid="stAlert"] [role="alert"] {border: 0; border-radius: 12px}
-[data-testid="stAlert"] [data-testid="stAlertContentInfo"] {background: #0071e312; color: var(--pressed)}
-[data-testid="stAlert"] [data-testid="stAlertContentSuccess"] {background: #34c7591f; color: #176735}
-[data-testid="stAlert"] [data-testid="stAlertContentWarning"] {background: #ff95001f; color: #834500}
-[data-testid="stAlert"] [data-testid="stAlertContentError"] {background: #ff3b301f; color: #aa241c}
-
-/* Chrome cleanup. Avoid hiding the header or sidebar expand button. */
-[data-testid="stDecoration"], [data-testid="stMainMenu"], #MainMenu, footer {display: none}
-
-/* Narrow screens and accessibility preferences. */
-@media (max-width: 1180px) {
-  [data-testid="stMainBlockContainer"] {padding-inline: 24px}
-  [class*="st-key-glass-"], [data-testid="stMetric"] {padding: 16px}
-  .legend {grid-template-columns: repeat(auto-fit,minmax(112px,1fr))}
-}
-@media (max-width: 760px) {
-  [data-testid="stMainBlockContainer"] {padding: 72px 16px 32px}
-  .legend {grid-template-columns: repeat(auto-fit, minmax(132px,1fr))}
-  [data-testid="stMain"] [role="radiogroup"] label {padding: 8px}
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.stButton, .stDownloadButton) > button {transition: none; transform: none !important}
+[data-testid="stMetricValue"] {letter-spacing: -.04em; font-weight: 650}
+[data-testid="stMetricValue"]>div {font-size: clamp(1.4rem, 2.4vw, 2.4rem)}
+[data-testid="stMetricLabel"] p, [data-testid="stCaptionContainer"] p {color: #cfdef2}
+h1 {font-size: clamp(2rem, 3.3vw, 3.1rem) !important; letter-spacing: -.045em; padding: .1rem 0 .35rem !important}
+h3 {font-size: 1.15rem !important; letter-spacing: -.02em; padding: 0 !important}
+.brand {font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; display: flex; gap: 8px; align-items: center; margin-bottom: 1.6rem}
+.kicker {color: #a7edff; letter-spacing: .16em; font-weight: 700; font-size: .72rem}
+.sub {color: #d1e4fb; line-height: 1.5; margin-bottom: .6rem}
+.legend {display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; font-size: .85rem}
+.legend div {display: flex; align-items: center; color: #dbe9ff; gap: .4rem}
+.legend i {height: .58rem; width: .58rem; border-radius: 50%; flex-shrink: 0}
+.legend b {margin-left: auto; color: white}
+@media (max-width: 900px) {
+  [data-testid="stMainBlockContainer"] {padding: 4rem 1rem 1rem}
+  [data-testid="stSidebar"] {background: #09152df5}
+  .legend {grid-template-columns: 1fr}
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-testid="stSidebar"], [data-testid="stHeader"] {background: var(--surface)}
+  [class*="st-key-glass-"], [data-testid="stMetric"], .forecast, [data-testid="stSidebar"] {
+    background: #122340; backdrop-filter: none;
+  }
 }

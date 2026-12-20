@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from dashboard import visualizations as viz
-from dashboard.theme import apply_apple_theme
 from src.feature_engineering import DATA, DAY, MODEL, REPORTS
 from src.predict import predict_from_bundle
 from src.preprocessing import POLLUTANTS
@@ -25,7 +24,7 @@ PHASE2 = ROOT / "reports/phase2"
 SEASONS = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 SOURCE = "https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india"
 st.set_page_config(page_title="AirPulse AI", page_icon="🌬️", layout="wide")
-apply_apple_theme()
+st.html(ROOT / "dashboard/style.css")
 
 
 @st.cache_data(show_spinner=False)
@@ -312,7 +311,6 @@ def main():
         page = st.radio("Navigation", pages, label_visibility="collapsed",
                         format_func=lambda p: f":material/{icons[pages.index(p)]}:  {p}")
         st.divider()
-        st.toggle("Dark mode", value=True, key="dark_mode")
         st.caption("HISTORICAL ARCHIVE")
         st.markdown("**India · 2015 – July 2020**")
         st.caption("Coverage varies by city. The archive includes missing readings and extreme values. No live monitoring.")

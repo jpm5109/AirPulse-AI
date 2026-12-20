@@ -113,18 +113,3 @@ def test_wrong_bundle_is_rejected_before_loading(app, monkeypatch, tmp_path):
     navigate(app, "AQI Forecast")
     assert "Model differs" in app.error[0].value
     assert not app.get("plotly_chart")
-
-
-def test_dark_default_and_session_theme_switch(app):
-    def dark():
-        return any("--canvas: #080f25" in item.value for item in app.markdown)
-
-    assert app.sidebar.toggle[0].value and dark()
-    navigate(app, "Air Quality Analytics")
-    app.selectbox[0].select("Delhi").run()
-    app.sidebar.toggle[0].set_value(False).run()
-    assert not dark() and app.selectbox[0].value == "Delhi"
-    navigate(app, "AQI Forecast")
-    assert not dark() and not app.sidebar.toggle[0].value
-    app.sidebar.toggle[0].set_value(True).run()
-    assert dark() and not app.exception
